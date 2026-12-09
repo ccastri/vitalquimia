@@ -71,7 +71,11 @@ La app y los scripts usan la cadena estándar de credenciales de AWS, así que n
 **En producción: rol IAM con OIDC**
 
 El hosting se identifica ante AWS con un token firmado y recibe credenciales temporales de un rol IAM (con la misma política). No hay llaves que puedan filtrarse.
-- **Vercel:** define `vercel_team_slug` en Terraform (crea el proveedor OIDC y el rol `vitalquimia-vercel`), activa OIDC Federation en el proyecto y usa `awsCredentialsProvider({ roleArn })` de `@vercel/functions/oidc` como `credentials` del `S3Client` en `src/lib/s3.ts`.
+- **Vercel** (ya conectado en `src/lib/s3.ts`: si existe `AWS_ROLE_ARN`, la app usa ese rol vía OIDC):
+  1. En `../infra/terraform.tfvars` define `vercel_team_slug` (el slug de tu equipo en Vercel, el de la URL `vercel.com/<slug>`) y `vercel_project_name` (el nombre exacto del proyecto). Ejecuta `terraform apply`: crea el proveedor OIDC y el rol `vitalquimia-vercel`, que solo pueden usar los entornos *production* y *preview* de ese proyecto.
+  2. En Vercel → proyecto → **Settings → Security → Secure backend access with OIDC federation**: actívalo con **Issuer Mode: Team**.
+  3. Agrega la variable `AWS_ROLE_ARN` con el valor de `terraform output vercel_role_arn` (en Production y Preview), además de `AWS_REGION`, `S3_BUCKET`, `S3_PUBLIC_URL`, `ADMIN_OPERADORES` y `ADMIN_SESSION_SECRET`. **No** pongas `AWS_PROFILE` ni llaves de acceso.
+  4. Vuelve a desplegar. Si el rol no está bien configurado, la tienda sigue funcionando con el catálogo de respaldo y `/admin` muestra el error al guardar.
 - **AWS (Amplify, ECS, EC2, Lambda):** asigna el rol al servicio; el SDK lo toma solo, sin variables.
 - Solo si tu hosting no soporta nada de esto, usa llaves de acceso de un usuario IAM con la política mínima y rótalas cada 90 días.
 

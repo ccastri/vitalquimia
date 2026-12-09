@@ -1,9 +1,11 @@
 // S3 storage for the catalog: product photos under `productos/` and the catalog data in a
-// private JSON object. Credentials come from the standard AWS variables
-// (AWS_REGION, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY). See README → "Catálogo en S3".
+// private JSON object. Credentials: on Vercel, the IAM role in AWS_ROLE_ARN through OIDC
+// (no keys); elsewhere, the standard AWS chain (SSO profile, keys, or an attached role).
+// See README → "Credenciales de AWS sin llaves".
 import "server-only";
 import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
+import { awsCredentialsProvider } from "@vercel/functions/oidc";
 import type { StoredCatalog } from "./catalog-rows";
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -28,6 +30,14 @@ const s3 = () =>
   (client ??= new S3Client({
     region: process.env.AWS_REGION,
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+    // On Vercel: exchange the deployment's OIDC token for temporary credentials of this role.
+    credentials: process.env.AWS_ROLE_ARN
+      ? awsCredentialsProvider({
+          roleArn: process.env.AWS_ROLE_ARN,
+          roleSessionName: "vitalquimia-tienda",
+          clientConfig: { region: process.env.AWS_REGION },
+        })
+      : undefined,
   }));
 
 export class CatalogConflictError extends Error {}

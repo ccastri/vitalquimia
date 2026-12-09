@@ -17,3 +17,4 @@ sso_usernames = [] # p. ej. ["camilo"]
 # Producción en Vercel sin llaves (opcional)
 # vercel_team_slug    = "mi-equipo"
 # vercel_project_name = "vitalquimia"
+# create_oidc_provider = false   # si la cuenta ya tiene oidc.vercel.com/<slug> (p. ej. creado por VETA)

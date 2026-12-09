@@ -60,3 +60,9 @@ variable "vercel_environments" {
   type        = list(string)
   default     = ["production", "preview"]
 }
+
+variable "create_oidc_provider" {
+  description = "false si la cuenta ya tiene el proveedor OIDC de oidc.vercel.com/<slug> (solo puede existir uno; p. ej. creado por VETA)."
+  type        = bool
+  default     = true
+}

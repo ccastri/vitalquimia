@@ -71,6 +71,10 @@ Pega el resultado en `../vitalquimia/.env.local` y sigue con la migración (READ
 - **Agregar el dominio de la tienda** (para subir fotos desde producción): añádelo a `upload_origins` y ejecuta `terraform apply`.
 - **Dar acceso a otro desarrollador:** créalo en Identity Center y agrégalo a `sso_usernames`. Los operadores del panel `/admin` no necesitan cuenta de AWS.
 - **Vercel:** define `vercel_team_slug` (y `vercel_project_name`) y aplica. El ARN sale en `terraform output vercel_role_arn`.
+  Si la cuenta ya tiene el proveedor `oidc.vercel.com/<slug>` (solo puede existir uno por equipo; en la cuenta 905418447005 lo creó VETA),
+  pon `create_oidc_provider = false` para reutilizarlo; si no, `apply` falla con `EntityAlreadyExists`.
+- **Siempre con el perfil:** `AWS_PROFILE=vitalquimia-admin terraform …`. Sin él, Terraform usa las credenciales `[default]`
+  de `~/.aws/credentials`, que son de otra cuenta, y el estado en `valq-dev-us-east-2` responde AccessDenied.
 
 ## Estado de Terraform
 

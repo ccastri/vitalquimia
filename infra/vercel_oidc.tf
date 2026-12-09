@@ -4,10 +4,12 @@
 locals {
   vercel_enabled = var.vercel_team_slug != ""
   vercel_issuer  = "oidc.vercel.com/${var.vercel_team_slug}"
+  # El proveedor es uno por equipo de Vercel en la cuenta: si ya existe (lo creó VETA), se reutiliza su ARN.
+  oidc_provider_arn = var.create_oidc_provider ? aws_iam_openid_connect_provider.vercel[0].arn : "arn:aws:iam::${data.aws_caller_identity.current.account_id}:oidc-provider/${local.vercel_issuer}"
 }
 
 resource "aws_iam_openid_connect_provider" "vercel" {
-  count          = local.vercel_enabled ? 1 : 0
+  count          = local.vercel_enabled && var.create_oidc_provider ? 1 : 0
   url            = "https://${local.vercel_issuer}"
   client_id_list = ["https://vercel.com/${var.vercel_team_slug}"]
 }
@@ -19,7 +21,7 @@ data "aws_iam_policy_document" "vercel_trust" {
     actions = ["sts:AssumeRoleWithWebIdentity"]
     principals {
       type        = "Federated"
-      identifiers = [aws_iam_openid_connect_provider.vercel[0].arn]
+      identifiers = [local.oidc_provider_arn]
     }
     condition {
       test     = "StringEquals"
