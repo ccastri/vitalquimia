@@ -1,0 +1,2943 @@
+[
+ {
+  "slug": "9am-dive",
+  "name": "9AM Dive",
+  "house": "Afnan",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/9am-dive--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "9am-pour-femme",
+  "name": "9AM Pour Femme",
+  "house": "Afnan",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/9am-pour-femme--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "9pm",
+  "name": "9PM",
+  "house": "Afnan",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/9pm--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "9pm-elixir",
+  "name": "9PM Elixir",
+  "house": "Afnan",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/9pm-elixir--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "9pm-night-oud",
+  "name": "9PM Night Oud",
+  "house": "Afnan",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 70000,
+    "image": "/products/9pm-night-oud--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "9pm-rebel",
+  "name": "9PM Rebel",
+  "house": "Afnan",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/9pm-rebel--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ahli-corvus",
+  "name": "Ahli Corvus",
+  "house": "Ahli",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "60-ml",
+    "label": "60 ml",
+    "ml": 60,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/ahli-corvus--60-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ahli-karpos",
+  "name": "Ahli Karpos",
+  "house": "Ahli",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "60-ml",
+    "label": "60 ml",
+    "ml": 60,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/ahli-karpos--60-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ahli-vega",
+  "name": "Ahli Vega",
+  "house": "Ahli",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "60-ml",
+    "label": "60 ml",
+    "ml": 60,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/ahli-vega--60-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "amber-oud-gold-edition",
+  "name": "Amber Oud Gold Edition",
+  "house": "Al Haramain",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "120-ml-caja",
+    "label": "120 ml · Caja",
+    "ml": 120,
+    "presentation": "Caja",
+    "price": 50000,
+    "image": "/products/amber-oud-gold-edition--120-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/amber-oud-gold-edition--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "aqua-dubai",
+  "name": "Aqua Dubai",
+  "house": "Al Haramain",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/aqua-dubai--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "aqua-dubai-night",
+  "name": "Aqua Dubai Night",
+  "house": "Al Haramain",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/aqua-dubai-night--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ultra-violet",
+  "name": "Ultra Violet",
+  "house": "Al Haramain",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/ultra-violet--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "club-de-nuit-iconic",
+  "name": "Club de Nuit Iconic",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/club-de-nuit-iconic--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "club-de-nuit-intense",
+  "name": "Club de Nuit Intense",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/club-de-nuit-intense--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "club-de-nuit-maleka",
+  "name": "Club de Nuit Maleka",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/club-de-nuit-maleka--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "club-de-nuit-milestone",
+  "name": "Club de Nuit Milestone",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/club-de-nuit-milestone--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "club-de-nuit-untold",
+  "name": "Club de Nuit Untold",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/club-de-nuit-untold--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "club-de-nuit-woman",
+  "name": "Club de Nuit Woman",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/club-de-nuit-woman--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "eter-rose",
+  "name": "Eter Rose",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/eter-rose--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "island-bliss",
+  "name": "Island Bliss",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/island-bliss--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "island-breeze",
+  "name": "Island Breeze",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/island-breeze--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "mandarin-sky",
+  "name": "Mandarin Sky",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/mandarin-sky--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "mandarin-sky-elixir",
+  "name": "Mandarin Sky Elixir",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/mandarin-sky-elixir--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "mandarin-sky-vintage",
+  "name": "Mandarin Sky Vintage",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/mandarin-sky-vintage--100-ml.webp"
+   }
+  ],
+  "isNew": true
+ },
+ {
+  "slug": "odyssey-aoud",
+  "name": "Odyssey Aoud",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-aoud--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-artisto",
+  "name": "Odyssey Artisto",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-artisto--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-candy",
+  "name": "Odyssey Candy",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-candy--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-dubai-chocolate",
+  "name": "Odyssey Dubai Chocolate",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-dubai-chocolate--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-go-mango",
+  "name": "Odyssey Go Mango",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-go-mango--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-homme",
+  "name": "Odyssey Homme",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-homme--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-limoni",
+  "name": "Odyssey Limoni",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-limoni--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-marshmallow",
+  "name": "Odyssey Marshmallow",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-marshmallow--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-mega",
+  "name": "Odyssey Mega",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-mega--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-pink-pop",
+  "name": "Odyssey Pink Pop",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-pink-pop--100-ml.webp"
+   }
+  ],
+  "isNew": true
+ },
+ {
+  "slug": "odyssey-spectra",
+  "name": "Odyssey Spectra",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-spectra--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-tyrant",
+  "name": "Odyssey Tyrant",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-tyrant--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "odyssey-wild-one",
+  "name": "Odyssey Wild One",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/odyssey-wild-one--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "yum-yum",
+  "name": "Yum Yum",
+  "house": "Armaf",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 65000,
+    "image": "/products/yum-yum--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/yum-yum--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-chocolate",
+  "name": "Bharara Chocolate",
+  "house": "Bharara",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-chocolate--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-double-blue",
+  "name": "Bharara Double Blue",
+  "house": "Bharara",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-double-blue--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-king",
+  "name": "Bharara King",
+  "house": "Bharara",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/bharara-king--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-king--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-king-parfum",
+  "name": "Bharara King Parfum",
+  "house": "Bharara",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 90000,
+    "image": "/products/bharara-king-parfum--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-king-soleil",
+  "name": "Bharara King Soleil",
+  "house": "Bharara",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-king-soleil--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-niche-femme",
+  "name": "Bharara Niche Femme",
+  "house": "Bharara",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-niche-femme--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-rose",
+  "name": "Bharara Rose",
+  "house": "Bharara",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-rose--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-scarlet",
+  "name": "Bharara Scarlet",
+  "house": "Bharara",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-scarlet--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bharara-viking-dubai",
+  "name": "Bharara Viking Dubai",
+  "house": "Bharara",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/bharara-viking-dubai--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ilmin-femme",
+  "name": "Ilmin Femme",
+  "house": "Ilmin",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "30-ml-cofre",
+    "label": "30 ml · Cofre",
+    "ml": 30,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/ilmin-femme--30-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ilmin-il-roso",
+  "name": "Ilmin Il Roso",
+  "house": "Ilmin",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "30-ml-cofre",
+    "label": "30 ml · Cofre",
+    "ml": 30,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/ilmin-il-roso--30-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ilmin-kakuno",
+  "name": "Ilmin Kakuno",
+  "house": "Ilmin",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "30-ml-cofre",
+    "label": "30 ml · Cofre",
+    "ml": 30,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/ilmin-kakuno--30-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "afeef",
+  "name": "Afeef",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/afeef--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "ajwad",
+  "name": "Ajwad",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/ajwad--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "amethyst",
+  "name": "Amethyst",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/amethyst--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/amethyst--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "asad",
+  "name": "Asad",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/asad--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "asad-bourbon",
+  "name": "Asad Bourbon",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/asad-bourbon--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "asad-elixir",
+  "name": "Asad Elixir",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/asad-elixir--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "asad-zanzibar",
+  "name": "Asad Zanzibar",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/asad-zanzibar--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "eclaire",
+  "name": "Eclaire",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 70000,
+    "image": "/products/eclaire--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "eclaire-bananofi",
+  "name": "Eclaire Bananofi",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 70000,
+    "image": "/products/eclaire-bananofi--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "eclaire-pistache",
+  "name": "Eclaire Pistache",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/eclaire-pistache--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "emaan",
+  "name": "Emaan",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/emaan--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "emeer",
+  "name": "Emeer",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 48000,
+    "image": "/products/emeer--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/emeer--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "fakhar-black",
+  "name": "Fakhar Black",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/fakhar-black--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "fakhar-gold-extrait",
+  "name": "Fakhar Gold Extrait",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/fakhar-gold-extrait--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "fakhar-rose",
+  "name": "Fakhar Rose",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/fakhar-rose--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "habik",
+  "name": "Habik",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 65000,
+    "image": "/products/habik--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "haya",
+  "name": "Haya",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 58000,
+    "image": "/products/haya--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/haya--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "her-confession",
+  "name": "Her Confession",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/her-confession--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "his-confession-men",
+  "name": "His Confession Men",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 80000,
+    "image": "/products/his-confession-men--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "honor-glory",
+  "name": "Honor & Glory",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/honor-glory--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/honor-glory--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "khamrah",
+  "name": "Khamrah",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/khamrah--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/khamrah--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "khamrah-dukhan",
+  "name": "Khamrah Dukhan",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/khamrah-dukhan--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/khamrah-dukhan--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "khamrah-qawha",
+  "name": "Khamrah Qawha",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/khamrah-qawha--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/khamrah-qawha--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "khamrah-waha",
+  "name": "Khamrah Waha",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/khamrah-waha--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": true
+ },
+ {
+  "slug": "mayar",
+  "name": "Mayar",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 73000,
+    "image": "/products/mayar--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "mayar-cherry-intense",
+  "name": "Mayar Cherry Intense",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/mayar-cherry-intense--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "mayar-natural-intense",
+  "name": "Mayar Natural Intense",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/mayar-natural-intense--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "musaman",
+  "name": "Musaman",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/musaman--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "musaman-black-intense",
+  "name": "Musaman Black Intense",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/musaman-black-intense--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "musaman-white-intense",
+  "name": "Musaman White Intense",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/musaman-white-intense--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "noble-blush",
+  "name": "Noble Blush",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/noble-blush--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/noble-blush--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "now-woman",
+  "name": "Now Woman",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/now-woman--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "oud-for-glory",
+  "name": "Oud for Glory",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/oud-for-glory--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/oud-for-glory--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "pisa",
+  "name": "Pisa",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/pisa--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": true
+ },
+ {
+  "slug": "sakina",
+  "name": "Sakina",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/sakina--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "sehr",
+  "name": "Sehr",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 90000,
+    "image": "/products/sehr--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": true
+ },
+ {
+  "slug": "shaheen-gold",
+  "name": "Shaheen Gold",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/shaheen-gold--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "shaheen-silver",
+  "name": "Shaheen Silver",
+  "house": "Lattafa",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/shaheen-silver--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "sublime",
+  "name": "Sublime",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/sublime--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/sublime--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "teriaq",
+  "name": "Teriaq",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 55000,
+    "image": "/products/teriaq--100-ml-caja.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "victoria",
+  "name": "Victoria",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 65000,
+    "image": "/products/victoria--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "yara",
+  "name": "Yara",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/yara--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "yara-candy",
+  "name": "Yara Candy",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/yara-candy--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "yara-elixir",
+  "name": "Yara Elixir",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 55000,
+    "image": "/products/yara-elixir--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "yara-moi",
+  "name": "Yara Moi",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/yara-moi--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "yara-tous",
+  "name": "Yara Tous",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 52000,
+    "image": "/products/yara-tous--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "arte-del-universo",
+  "name": "Arte del Universo",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 80000,
+    "image": "/products/arte-del-universo--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "beach-of-party",
+  "name": "Beach of Party",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 60000,
+    "image": "/products/beach-of-party--100-ml.webp"
+   }
+  ],
+  "isNew": true
+ },
+ {
+  "slug": "berry-on-top",
+  "name": "Berry on Top",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/berry-on-top--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "bom-bom",
+  "name": "Bom Bom",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/bom-bom--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "choco-overdose",
+  "name": "Choco Overdose",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/choco-overdose--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "cookie-crave",
+  "name": "Cookie Crave",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/cookie-crave--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "lion-heart",
+  "name": "Lion Heart",
+  "house": "Línea árabe",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 78000,
+    "image": "/products/lion-heart--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "liquid-burn",
+  "name": "Liquid Burn",
+  "house": "Línea árabe",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/liquid-burn--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "malachite",
+  "name": "Malachite",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 85000,
+    "image": "/products/malachite--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "mallow-madness",
+  "name": "Mallow Madness",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/mallow-madness--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "vanilla-freak",
+  "name": "Vanilla Freak",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/vanilla-freak--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "vulcan-baie",
+  "name": "Vulcan Baie",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/vulcan-baie--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "vulcan-feu-100",
+  "name": "Vulcan Feu",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/vulcan-feu-100--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "vulcan-sable",
+  "name": "Vulcan Sable",
+  "house": "Línea árabe",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/vulcan-sable--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "whipped-pleasure",
+  "name": "Whipped Pleasure",
+  "house": "Línea árabe",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/whipped-pleasure--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-azure",
+  "name": "Orientica Azure",
+  "house": "Orientica",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-azure--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-bleu",
+  "name": "Orientica Bleu",
+  "house": "Orientica",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-bleu--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-dania",
+  "name": "Orientica Dania",
+  "house": "Orientica",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/orientica-dania--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 80000,
+    "image": "/products/orientica-dania--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-noir",
+  "name": "Orientica Noir",
+  "house": "Orientica",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-noir--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-oud-saffron",
+  "name": "Orientica Oud Saffron",
+  "house": "Orientica",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/orientica-oud-saffron--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-oud-saffron--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-rouge",
+  "name": "Orientica Rouge",
+  "house": "Orientica",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/orientica-rouge--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-rouge--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-royal",
+  "name": "Orientica Royal",
+  "house": "Orientica",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/orientica-royal--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-royal--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-royal-collection-noble",
+  "name": "Orientica Royal Collection Noble",
+  "house": "Orientica",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/orientica-royal-collection-noble--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "orientica-velvet",
+  "name": "Orientica Velvet",
+  "house": "Orientica",
+  "gender": "Unisex",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml-caja",
+    "label": "100 ml · Caja",
+    "ml": 100,
+    "presentation": "Caja",
+    "price": 52000,
+    "image": "/products/orientica-velvet--100-ml-caja.webp"
+   },
+   {
+    "id": "100-ml-cofre",
+    "label": "100 ml · Cofre",
+    "ml": 100,
+    "presentation": "Cofre",
+    "price": 75000,
+    "image": "/products/orientica-velvet--100-ml-cofre.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "marshmallow-blush-paris-corner",
+  "name": "Marshmallow Blush",
+  "house": "Paris Corner",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/marshmallow-blush-paris-corner--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "hawas-elixir",
+  "name": "Hawas Elixir",
+  "house": "Rasasi",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/hawas-elixir--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "hawas-fire",
+  "name": "Hawas Fire",
+  "house": "Rasasi",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/hawas-fire--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "hawas-ice",
+  "name": "Hawas Ice",
+  "house": "Rasasi",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/hawas-ice--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "hawas-for-her",
+  "name": "Hawas for Her",
+  "house": "Rasasi",
+  "gender": "Dama",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/hawas-for-her--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "hawas-for-him",
+  "name": "Hawas for Him",
+  "house": "Rasasi",
+  "gender": "Hombre",
+  "category": "Perfume",
+  "variants": [
+   {
+    "id": "100-ml",
+    "label": "100 ml",
+    "ml": 100,
+    "presentation": null,
+    "price": 58000,
+    "image": "/products/hawas-for-him--100-ml.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-9pm-de-30-ml-9pm-9pm-rebel-9pm-elixir",
+  "name": "Kit 9PM de 30 ml (9PM + 9PM Rebel + 9PM Elixir)",
+  "house": "Afnan",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/kit-9pm-de-30-ml-9pm-9pm-rebel-9pm-elixir--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-amber-oud-al-haramain",
+  "name": "Kit crema + splash + Amber Oud Al Haramain",
+  "house": "Al Haramain",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 75000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-mantequilla-perfumero-island-bliss",
+  "name": "Kit Amor y Amistad: Island Bliss",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-30-ml-mandarin-sky",
+  "name": "Kit crema + splash + 30 ml Mandarin Sky",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-30-ml-yum-yum",
+  "name": "Kit crema + splash + 30 ml Yum Yum",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-club-de-nuit-perfume-30-ml",
+  "name": "Kit crema + splash + Club de Nuit 30 ml",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/kit-crema-splash-club-de-nuit-perfume-30-ml--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-odyssey-candee",
+  "name": "Kit crema + splash + Odyssey Candee",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 75000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-mini-club-de-nuit-30-ml-men",
+  "name": "Set Mini Club de Nuit 30 ml Men",
+  "house": "Armaf",
+  "gender": "Hombre",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/set-mini-club-de-nuit-30-ml-men--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-mini-yum-yum-3-unid-x-50-ml",
+  "name": "Set Mini Yum Yum (3 × 50 ml)",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 50,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/set-mini-yum-yum-3-unid-x-50-ml--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-odyssey-mini-50-ml-mandarin-chocolate-candee",
+  "name": "Set Odyssey Mini 50 ml (Mandarin + Chocolate + Candee)",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 50,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/set-odyssey-mini-50-ml-mandarin-chocolate-candee--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-bolso-crema-perfume-60-ml-odyssey-candee",
+  "name": "Set bolso + crema + perfume 60 ml + Odyssey Candee",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "bolso",
+    "label": "Bolso",
+    "ml": 60,
+    "presentation": "Bolso",
+    "price": 85000,
+    "image": "/products/set-bolso-crema-perfume-60-ml-odyssey-candee--bolso.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-bolso-crema-perfume-60-ml-yum-yum",
+  "name": "Set bolso + crema + perfume 60 ml + Yum Yum",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "bolso",
+    "label": "Bolso",
+    "ml": 60,
+    "presentation": "Bolso",
+    "price": 85000,
+    "image": "/products/set-bolso-crema-perfume-60-ml-yum-yum--bolso.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-30-ml-bharara-king",
+  "name": "Kit crema + splash + 30 ml Bharara King",
+  "house": "Bharara",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-collection-lattafa-4-unidades-50-ml",
+  "name": "Kit Collection Lattafa 4 Unidades 50 ml",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 50,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/kit-collection-lattafa-4-unidades-50-ml--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-mantequilla-perfumero-asad",
+  "name": "Kit Amor y Amistad: Asad",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-mantequilla-perfumero-yara-candy",
+  "name": "Kit Amor y Amistad: Yara Candy",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-30-ml-khamrah",
+  "name": "Kit crema + splash + 30 ml Khamrah",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/kit-crema-splash-30-ml-khamrah--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-30-ml-yara-lattafa",
+  "name": "Kit crema + splash + 30 ml Yara Lattafa",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 85000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-asad-bourbon",
+  "name": "Kit crema + splash + Asad Bourbon",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 75000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-eclaire",
+  "name": "Kit crema + splash + Eclaire",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 75000
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-yara-candy",
+  "name": "Kit crema + splash + Yara Candy",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 75000,
+    "image": "/products/kit-crema-splash-yara-candy--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-mini-khamrah-30-ml-dukhan-qawha-khamrah",
+  "name": "Set Mini Khamrah 30 ml (Dukhan + Qawha + Khamrah)",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 65000,
+    "image": "/products/set-mini-khamrah-30-ml-dukhan-qawha-khamrah--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-mini-yara-por-30-ml-4-unid-todas-dama",
+  "name": "Set Mini Yara 30 ml (4 unidades)",
+  "house": "Lattafa",
+  "gender": "Dama",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": 30,
+    "presentation": null,
+    "price": 70000,
+    "image": "/products/set-mini-yara-por-30-ml-4-unid-todas-dama--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-bolso-crema-perfume-60-ml-khamrah",
+  "name": "Set bolso + crema + perfume 60 ml + Khamrah",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "bolso",
+    "label": "Bolso",
+    "ml": 60,
+    "presentation": "Bolso",
+    "price": 85000,
+    "image": "/products/set-bolso-crema-perfume-60-ml-khamrah--bolso.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-bolso-crema-perfume-60-ml-yara",
+  "name": "Set bolso + crema + perfume 60 ml + Yara",
+  "house": "Lattafa",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "bolso",
+    "label": "Bolso",
+    "ml": 60,
+    "presentation": "Bolso",
+    "price": 85000,
+    "image": "/products/set-bolso-crema-perfume-60-ml-yara--bolso.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-berry-on-top",
+  "name": "Kit crema + splash + Berry on Top",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/kit-crema-splash-berry-on-top--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-mallow-madness",
+  "name": "Kit crema + splash + Mallow Madness",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/kit-crema-splash-mallow-madness--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "kit-crema-splash-vainilla-freak",
+  "name": "Kit crema + splash + Vanilla Freak",
+  "house": "Línea árabe",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "unico",
+    "label": "Único",
+    "ml": null,
+    "presentation": null,
+    "price": 85000,
+    "image": "/products/kit-crema-splash-vainilla-freak--unico.webp"
+   }
+  ],
+  "isNew": false
+ },
+ {
+  "slug": "set-bolso-crema-perfume-60-ml-mandarin",
+  "name": "Set bolso + crema + perfume 60 ml + Mandarin",
+  "house": "Armaf",
+  "gender": "Unisex",
+  "category": "Kit",
+  "variants": [
+   {
+    "id": "bolso",
+    "label": "Bolso",
+    "ml": 60,
+    "presentation": "Bolso",
+    "price": 85000,
+    "image": "/products/set-bolso-crema-perfume-60-ml-mandarin--bolso.webp"
+   }
+  ],
+  "isNew": false
+ }
+]

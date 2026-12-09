@@ -1,0 +1,28 @@
+# Vitalquimia — files that are not code stay out of the repo.
+# vitalquimia/ and infra/ have their own .gitignore with more rules.
+
+# macOS
+.DS_Store
+
+# Photo folders downloaded from Drive (the store's photos live in S3 / CloudFront)
+/inventario_perfumes/
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.avif
+*.gif
+*.heic
+
+# Supplier catalogs, spreadsheets and exports
+*.pdf
+*.xlsx
+*.xls
+*.csv
+*.zip
+# Office lock files
+~$*
+
+# Secrets
+.env*
+!.env.example

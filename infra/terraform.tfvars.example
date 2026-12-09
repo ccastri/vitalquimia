@@ -1,0 +1,19 @@
+# Copia este archivo a terraform.tfvars y ajústalo.
+
+region = "us-east-1"
+# bucket_name = "vitalquimia-catalogo"   # vacío = vitalquimia-catalogo-<id de la cuenta>
+
+# Dominios desde los que el panel /admin sube fotos
+upload_origins = [
+  "http://localhost:3000",
+  # "https://vitalquimia.com",
+  # "https://www.vitalquimia.com",
+]
+
+# IAM Identity Center: región donde lo activaste y usuarios que reciben el rol VitalquimiaCatalogo
+sso_region    = "us-east-2"
+sso_usernames = [] # p. ej. ["camilo"]
+
+# Producción en Vercel sin llaves (opcional)
+# vercel_team_slug    = "mi-equipo"
+# vercel_project_name = "vitalquimia"

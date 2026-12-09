@@ -1,0 +1,125 @@
+# Vitalquimia — Perfume Boutique
+
+Tienda en Next.js. El catálogo (datos y fotos) vive en **Amazon S3** y se administra desde el panel **`/admin`**: lo que un operador guarda aparece en la tienda al instante, sin tocar código.
+
+La Google Sheet sigue funcionando como respaldo: si S3 no está configurado, la tienda la lee como antes (ver más abajo).
+
+## Panel de operadores (`/admin`)
+
+1. Entra a `https://<tu-dominio>/admin` con tu usuario y clave.
+2. **Agregar un producto:** botón **+ Nuevo producto** → llena los datos → **Subir foto** → **Guardar**.
+3. **Cambiar precio, foto u ocultar:** busca el producto → **Editar**. Para ocultarlo (agotado) desmarca *Visible en la tienda*; no se borra nada.
+4. Cada presentación (Caja, Cofre, 30 ml…) es una fila. Para agregar otra presentación de un producto existente, crea un producto nuevo con **el mismo id**.
+
+Las fotos se suben directamente del navegador a S3 (PNG, JPG o WebP, máx. 8 MB). Cada guardado queda registrado con el nombre del operador y la fecha.
+
+## Catálogo en S3: configuración (una sola vez)
+
+La infraestructura (bucket, CloudFront, permisos y CORS) está como Terraform en la carpeta **`infra/`**, al lado de este proyecto. Ver [`../infra/README.md`](../infra/README.md).
+
+1. Crea la infraestructura con Terraform (`../infra/README.md`, pasos 1–4).
+2. Copia `.env.example` a `.env.local` y pega el output `env_local` de Terraform. Agrega `ADMIN_OPERADORES` y `ADMIN_SESSION_SECRET`.
+3. Inicia sesión con el perfil de mínimos permisos:
+   ```bash
+   aws sso login --profile vitalquimia
+   ```
+4. **Migra el Excel y las fotos** (una sola vez):
+   ```bash
+   pnpm migrar -- --excel "../Vitalquimia — Catálogo tienda.xlsx" --fotos ~/Downloads/inventario_perfumes
+   ```
+   - Sube a S3 las fotos de `public/products` que usa el Excel y escribe el catálogo en `catalogo/catalogo.json`.
+   - `--fotos` (opcional): la carpeta `inventario_perfumes` de Drive descargada. Una foto se asigna al producto cuyo nombre coincide con el del archivo (`9AM Dive.png` → *9AM Dive*) y solo se usa en productos sin foto; con `--reemplazar-fotos` reemplaza también las existentes.
+   - `--prueba` muestra el resultado sin subir nada. Si el catálogo ya existe en S3 el script se detiene; `--forzar` lo sobrescribe (se pierden los cambios hechos en `/admin`).
+
+También funciona con servicios compatibles con S3 (Cloudflare R2, MinIO): define `AWS_ENDPOINT_URL_S3` y, si hace falta, `S3_FORCE_PATH_STYLE=true`.
+
+## Mejorar fotos (ampliar con IA y quitar el fondo)
+
+Las fotos originales son pequeñas (la mayoría de 300–600 px). `scripts/fotos/mejorar_fotos.py` las amplía 4× con **Real-ESRGAN**, quita el fondo con **BiRefNet** (rembg) y las deja recortadas y centradas en un lienzo transparente de 1200×1200. Todo corre en tu Mac, gratis; las fotos no salen de tu equipo.
+
+```bash
+pnpm fotos:instalar                                  # una sola vez (~1,5 GB con los modelos)
+aws sso login --profile vitalquimia
+pnpm fotos:mejorar -- --s3                           # procesa todo el catálogo (~20 min) en fotos-mejoradas/
+open fotos-mejoradas/comparacion.html                # revisa: original · sin fondo · como en la tienda
+pnpm fotos:mejorar -- --s3 --mantener-fondo kit-collection-lattafa   # repite las que deben conservar la caja
+pnpm fotos:mejorar -- --s3 --subir                   # sube a S3 y actualiza el catálogo
+```
+
+- Arriba en `comparacion.html` aparecen las que conviene revisar: originales de menos de 300 px (la IA no puede recuperar el texto de la etiqueta; mejor conseguir la foto oficial de la marca), kits y recortes dudosos.
+- `--solo id1,id2` procesa solo esos productos; `--limite N` las primeras N.
+- Las fotos mejoradas se suben como `productos/<id>/hd-….webp` y las originales no se borran. Si algo sale mal, el catálogo anterior se recupera desde las versiones del bucket.
+- Volver a ejecutar `--s3` salta las fotos que ya están mejoradas; las nuevas que suban los operadores se pueden mejorar igual.
+
+## Credenciales de AWS sin llaves
+
+La app y los scripts usan la cadena estándar de credenciales de AWS, así que no hace falta guardar `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` en ningún archivo.
+
+**En tu computador (migración y `pnpm dev`): IAM Identity Center (SSO)**
+
+1. Activa **IAM Identity Center** y crea tu usuario (ver `../infra/README.md`). Terraform crea el permission set `VitalquimiaCatalogo` con los permisos mínimos y te lo asigna.
+2. Instala la AWS CLI (`brew install awscli`) y ejecuta:
+   ```bash
+   aws configure sso --profile vitalquimia
+   ```
+3. Cada día que trabajes (las credenciales duran unas horas y se renuevan con el navegador):
+   ```bash
+   aws sso login --profile vitalquimia
+   ```
+4. Con `AWS_PROFILE=vitalquimia` en `.env.local`, `pnpm migrar` y `pnpm dev` usan esas credenciales temporales. Verifica con `aws sts get-caller-identity --profile vitalquimia`.
+
+**En producción: rol IAM con OIDC**
+
+El hosting se identifica ante AWS con un token firmado y recibe credenciales temporales de un rol IAM (con la misma política). No hay llaves que puedan filtrarse.
+- **Vercel:** define `vercel_team_slug` en Terraform (crea el proveedor OIDC y el rol `vitalquimia-vercel`), activa OIDC Federation en el proyecto y usa `awsCredentialsProvider({ roleArn })` de `@vercel/functions/oidc` como `credentials` del `S3Client` en `src/lib/s3.ts`.
+- **AWS (Amplify, ECS, EC2, Lambda):** asigna el rol al servicio; el SDK lo toma solo, sin variables.
+- Solo si tu hosting no soporta nada de esto, usa llaves de acceso de un usuario IAM con la política mínima y rótalas cada 90 días.
+
+## Respaldo: Google Sheet
+
+Solo se usa si S3 no está configurado. Abre la hoja **Vitalquimia — Catálogo tienda** en Google Drive. Cada fila es una presentación de un producto.
+
+| Columna | Qué poner |
+|---|---|
+| `id` | Identificador único del producto, en minúsculas y con guiones: `khamrah`, `yara-candy`. Las filas con el mismo `id` son presentaciones del mismo producto (por ejemplo Caja y Cofre). Si lo dejas vacío se genera a partir del nombre. **No cambies el `id` de un producto que ya existe**: es su dirección en la tienda. |
+| `nombre` | Nombre como se muestra: `Khamrah`. |
+| `casa` | Marca: `Lattafa`, `Armaf`… Si no la sabes: `Línea árabe`. |
+| `para` | `Dama`, `Hombre` o `Unisex`. |
+| `tipo` | `Perfume` o `Kit`. |
+| `presentacion` | `Caja`, `Cofre`, `Bolso` o vacío. |
+| `ml` | Solo el número: `100`. |
+| `costo` | Lo que te cuesta (opcional, la tienda no lo usa). |
+| `precio` | **Precio de venta** en pesos. Puede ir como `85000` o `$85.000`. |
+| `foto` | Link de la foto (ver abajo). Vacío = se muestra un frasco ilustrado. |
+| `nuevo` | `SI` para que salga en "Nuevos lanzamientos". |
+| `activo` | `SI` para mostrarlo, `NO` para ocultarlo (por ejemplo si se agota). No borres filas: ponlas en `NO`. |
+
+**Agregar un producto:** añade una fila al final con todas las columnas.
+**Cambiar un precio:** edita la columna `precio`.
+**Agotado:** pon `activo` en `NO`.
+
+### Fotos
+
+1. Sube la foto a la carpeta de fotos en Google Drive (cuadrada, unos 1200 px, fondo claro).
+2. Clic derecho en la foto → **Compartir** → Acceso general: **Cualquier persona con el enlace**.
+3. **Copiar enlace** y pégalo en la columna `foto`.
+
+También funcionan los links que empiezan por `/products/...` (fotos incluidas en el proyecto).
+
+### Configuración de la hoja
+
+1. En la hoja: **Archivo → Compartir → Publicar en la web**. Elige solo la pestaña del catálogo y el formato **Valores separados por comas (.csv)**. Copia el link.
+   - Lo publicado es visible para cualquiera con el link. Si no quieres que se vea el `costo`, muévelo a otra pestaña o bórralo antes de publicar.
+2. Pon el link en la variable `CATALOG_SHEET_CSV_URL` (en `.env.local` para desarrollo y en las variables de entorno del hosting). Ver `.env.example`.
+3. Sin esa variable, o si la hoja no responde, la tienda usa la copia incluida en `src/lib/catalog.json`.
+
+La tienda vuelve a leer la hoja como máximo cada 5 minutos (`src/lib/catalog.ts`). Orden de fuentes: S3 → Google Sheet → `catalog.json`.
+
+## Desarrollo
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Ajustes generales (moneda, WhatsApp, envío gratis): `src/lib/site.ts`.
