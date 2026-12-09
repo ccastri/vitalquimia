@@ -16,11 +16,11 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
             <ProductImage product={line.product} variant={line.variant} sizes="80px" className="h-20 w-16" />
           </div>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
-            <p className="eyebrow text-stone">{line.product.house}</p>
+            <p className="t-kicker">{line.product.house}</p>
             <Link
               href={`/producto/${line.slug}`}
               onClick={onNavigate}
-              className="font-serif text-xl leading-tight text-ink hover:text-bronze-deep"
+              className="t-name mt-0.5 block text-base hover:text-ink/70"
             >
               {line.product.name}
             </Link>
@@ -49,7 +49,7 @@ export function CartLines({ onNavigate }: { onNavigate?: () => void }) {
                   +
                 </button>
               </div>
-              <span className="font-medium">{formatPrice(line.total)}</span>
+              <span className="t-price text-ink">{formatPrice(line.total)}</span>
             </div>
             <button
               type="button"

@@ -20,7 +20,7 @@ export function ProductImage({
 
   if (src) {
     return (
-      <div className={`relative ${className}`}>
+      <div className={`relative mix-blend-multiply ${className}`}>
         <Image
           src={src}
           alt={`${product.name} de ${product.house}${variant?.presentation ? `, presentación ${variant.presentation.toLowerCase()}` : ""}`}

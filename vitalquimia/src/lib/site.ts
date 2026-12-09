@@ -7,6 +7,11 @@ export const site = {
   freeShippingFrom: 200000,
   // Full international number without "+" or spaces, e.g. "573001234567"
   whatsapp: "",
+  // Contacto y redes del pie de página. Lo que quede vacío no se muestra.
+  email: "",
+  instagram: "", // usuario sin @, p. ej. "vitalquimia"
+  tiktok: "",
+  facebook: "", // URL completa de la página
 };
 
 const formatter = new Intl.NumberFormat(site.locale, {

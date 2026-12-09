@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useCatalog } from "@/components/CatalogProvider";
 import { findProduct, retailPrice, type Product, type Variant } from "@/lib/products";
 
@@ -14,7 +14,9 @@ type CartContextValue = {
   isOpen: boolean;
   open: () => void;
   close: () => void;
-  add: (slug: string, variantId: string, qty?: number) => void;
+  /** Añade a la bolsa. Con `open: false` no abre el panel y solo muestra el aviso. */
+  add: (slug: string, variantId: string, qty?: number, opts?: { open?: boolean }) => void;
+  toast: string | null;
   setQty: (slug: string, variantId: string, qty: number) => void;
   remove: (slug: string, variantId: string) => void;
 };
@@ -27,6 +29,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [raw, setRaw] = useState<CartLine[]>([]);
   const [hydrated, setHydrated] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
+  const [toast, setToast] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
     try {
@@ -49,7 +53,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [raw, hydrated]);
 
-  const add = useCallback((slug: string, variantId: string, qty = 1) => {
+  const add = useCallback((slug: string, variantId: string, qty = 1, opts?: { open?: boolean }) => {
     setRaw((prev) => {
       const existing = prev.find((l) => l.slug === slug && l.variantId === variantId);
       if (existing) {
@@ -57,8 +61,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       }
       return [...prev, { slug, variantId, qty }];
     });
-    setIsOpen(true);
-  }, []);
+    if (opts?.open === false) {
+      const name = findProduct(products, slug)?.name;
+      setToast(name ? `${name} añadido a tu bolsa` : "Añadido a tu bolsa");
+      clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(() => setToast(null), 2600);
+    } else setIsOpen(true);
+  }, [products]);
 
   const setQty = useCallback((slug: string, variantId: string, qty: number) => {
     setRaw((prev) =>
@@ -85,13 +94,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count: lines.reduce((n, l) => n + l.qty, 0),
       subtotal: lines.reduce((n, l) => n + l.total, 0),
       isOpen,
+      toast,
       open: () => setIsOpen(true),
       close: () => setIsOpen(false),
       add,
       setQty,
       remove,
     };
-  }, [products, raw, isOpen, add, setQty, remove]);
+  }, [products, raw, isOpen, toast, add, setQty, remove]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

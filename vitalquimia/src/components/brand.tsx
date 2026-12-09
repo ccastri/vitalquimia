@@ -1,29 +1,92 @@
 import { useId } from "react";
 import type { BottleShape } from "@/lib/products";
 
-/** V monogram with the essence drop, from the Vitalquimia logo. */
-export function Monogram({ className = "", color = "currentColor" }: { className?: string; color?: string }) {
+/**
+ * Monograma V con la gota de esencia, del logo de Vitalquimia. La gota va rellena de "perfume"
+ * (ámbar → terracota): es el único punto de color de la marca. Con `intro`, la V se traza sola
+ * y la gota cae al final (solo al cargar; respeta "reducir movimiento"). Dentro de un enlace con
+ * la clase `logo-link`, la gota se balancea y el destello titila al pasar el cursor.
+ */
+export function Monogram({
+  className = "",
+  color = "currentColor",
+  essence = true,
+  intro = false,
+}: {
+  className?: string;
+  color?: string;
+  essence?: boolean;
+  intro?: boolean;
+}) {
+  const id = `g${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
-      <line x1="10" y1="18" x2="44" y2="18" stroke={color} strokeWidth="2" />
-      <line x1="76" y1="18" x2="106" y2="18" stroke={color} strokeWidth="2" />
-      <polygon points="18,18 34,18 64,104 58,104" fill={color} />
-      <path d="M60 104 C 68 80, 80 48, 92 18" fill="none" stroke={color} strokeWidth="2" />
-      <path
-        d="M92 56 C 85 68, 82 76, 82 82 a 10 10 0 0 0 20 0 c 0 -6 -3 -14 -10 -26 z"
-        fill="none"
-        stroke={color}
-        strokeWidth="2"
-      />
-      <path d="M92 74 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z" fill={color} />
+    <svg viewBox="0 0 120 120" className={`monogram ${intro ? "mono-intro" : ""} ${className}`} aria-hidden="true">
+      {essence ? (
+        <defs>
+          <linearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
+            <stop offset="0" stopColor="#F3CF86" />
+            <stop offset="0.55" stopColor="#E9A27F" />
+            <stop offset="1" stopColor="#C97B63" />
+          </linearGradient>
+        </defs>
+      ) : null}
+      <g className="mono-serif">
+        <line x1="10" y1="18" x2="44" y2="18" stroke={color} strokeWidth="2" />
+        <line x1="76" y1="18" x2="106" y2="18" stroke={color} strokeWidth="2" />
+      </g>
+      <polygon className="mono-stem" points="18,18 34,18 64,104 58,104" fill={color} />
+      <path className="mono-curve" d="M60 104 C 68 80, 80 48, 92 18" fill="none" stroke={color} strokeWidth="2" pathLength={1} />
+      <g className="mono-drop">
+        <path
+          d="M92 56 C 85 68, 82 76, 82 82 a 10 10 0 0 0 20 0 c 0 -6 -3 -14 -10 -26 z"
+          fill={essence ? `url(#${id})` : "none"}
+          stroke={color}
+          strokeWidth="2"
+        />
+        <path
+          className="mono-spark"
+          d="M92 74 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z"
+          fill={essence ? "#fff" : color}
+        />
+      </g>
+    </svg>
+  );
+}
+
+/** Gota de esencia sola: favicon, viñetas y la gota que cae en la bolsa. */
+export function EssenceDrop({ className = "" }: { className?: string }) {
+  const id = `d${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  return (
+    <svg viewBox="80 54 24 40" className={className} aria-hidden="true">
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
+          <stop offset="0" stopColor="#F3CF86" />
+          <stop offset="0.55" stopColor="#E9A27F" />
+          <stop offset="1" stopColor="#C97B63" />
+        </linearGradient>
+      </defs>
+      <path d="M92 56 C 85 68, 82 76, 82 82 a 10 10 0 0 0 20 0 c 0 -6 -3 -14 -10 -26 z" fill={`url(#${id})`} stroke="#3a322d" strokeWidth="2" />
+      <path d="M92 74 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z" fill="#fff" />
     </svg>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-display font-semibold tracking-[0.16em] text-oak ${className}`}>
+    <span className={`font-display font-semibold tracking-[0.16em] text-ink ${className}`}>
       VITALQUIMIA
+    </span>
+  );
+}
+
+/** Logotipo completo: nombre + qué vende, para quien llega desde un anuncio. */
+export function Lockup({ className = "", dark = false }: { className?: string; dark?: boolean }) {
+  return (
+    <span className={`flex flex-col ${className}`}>
+      <span className={`font-display text-[1.05rem] font-semibold leading-none tracking-[0.16em] ${dark ? "text-shell" : "text-ink"}`}>
+        VITALQUIMIA
+      </span>
+      <span className={`t-kicker mt-1.5 text-[8.5px] leading-none tracking-[0.42em] ${dark ? "text-shell/55" : ""}`}>Perfumería árabe</span>
     </span>
   );
 }

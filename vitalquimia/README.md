@@ -119,6 +119,17 @@ También funcionan los links que empiezan por `/products/...` (fotos incluidas e
 
 La tienda vuelve a leer la hoja como máximo cada 5 minutos (`src/lib/catalog.ts`). Orden de fuentes: S3 → Google Sheet → `catalog.json`.
 
+## Marketing (sin tocar componentes)
+
+Todo lo de campaña está en `src/lib/marketing.ts`:
+
+- **Enlaces para pauta**: los filtros viven en la URL y se pueden combinar con UTM. Ejemplos: `/tienda?g=Dama`, `/tienda?c=Kit`, `/tienda?p=hasta-60`, `/tienda?pr=Cofre`, `/tienda?q=khamrah`, `/tienda?g=Dama&utm_source=ig&utm_campaign=dia-madre`.
+- **Banners de campaña**: `?promo=<clave>` muestra el banner definido en `campaigns`.
+- **Textos**: barra superior (`announcements`), beneficios (`trustPoints`), titular, texto y color de cada colección (`collections`), productos destacados con insignia "Favorito" (`featured`).
+- **Medición**: con `NEXT_PUBLIC_GTM_ID` (Google Tag Manager / GA4) y `NEXT_PUBLIC_META_PIXEL_ID` (Píxel de Meta) la tienda envía `view_item_list`, `select_item`, `view_item`, `add_to_cart`, `begin_checkout`, `search`, `share` y `generate_lead` (clics a WhatsApp). Ver `src/lib/analytics.ts`.
+
+Cada producto tiene un tono de color estable (`src/lib/tones.ts`): pastel en la grilla y vivo en el carrusel y en la cabecera de su ficha. Al tocar una tarjeta, su bloque de color se transforma en la cabecera de la ficha (`<ViewTransition>` de React).
+
 ## Desarrollo
 
 ```bash

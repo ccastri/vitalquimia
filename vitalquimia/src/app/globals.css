@@ -10,14 +10,23 @@
   --color-apricot: #e6a163;
   --color-olive: #8b864c;
   --color-olive-deep: #5f5b2f;
-  --color-stone: #5b5b5b;
+  --color-stone: #6b5e57;
   --color-oak: #6b4a2e;
-  --color-ink: #3a2c22;
+  --color-ink: #3a322d;
+  /* Bloques pastel cálidos (tienda) */
+  --color-shell: #faf7f2;
+  --color-peach: #f5e6da;
+  --color-rose-sand: #f4dfdc;
+  --color-vanilla: #f7eedb;
+  --color-warm-sand: #efe2d5;
+  --color-blush: #f5dfd8;
+  --color-honey: #f5ecd7;
+  --color-terracotta: #c97b63;
+  --color-clay: #d8a48f;
   --color-gold: #b8975a;
 
   --font-display: var(--font-cinzel), ui-serif, Georgia, serif;
-  --font-serif: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-sans: var(--font-jost), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
 html {
@@ -25,9 +34,8 @@ html {
 }
 
 body {
-  background:
-    radial-gradient(circle at top, rgba(230, 161, 99, 0.18), transparent 28%),
-    linear-gradient(180deg, #f9f4ee 0%, #fdfbf0 18%, #f7f2ea 100%);
+  background: var(--color-shell);
+  -webkit-font-smoothing: antialiased;
   color: var(--color-ink);
   font-family: var(--font-sans);
 }
@@ -42,11 +50,8 @@ img {
   max-width: 100%;
 }
 
-button,
-input,
-select {
-  font: inherit;
-}
+/* Ojo: estilos de elementos sin capa ganan a las utilidades de Tailwind (p. ej. `font: inherit`
+   en botones anulaba text-sm/font-semibold). Tailwind ya hereda la fuente en su capa base. */
 
 /* Paper grain used on large surfaces */
 .paper {
@@ -70,54 +75,43 @@ select {
   box-shadow: 0 22px 60px rgba(65, 47, 35, 0.08);
 }
 
-.eyebrow {
-  font-family: var(--font-sans);
-  font-size: 0.72rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-}
 
 .cta-primary {
   display: inline-flex;
-  height: 3rem;
+  height: 2.75rem;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
-  background: linear-gradient(135deg, var(--color-oak) 0%, var(--color-bronze-deep) 100%);
-  padding-inline: 1.6rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-cream);
-  transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
-  box-shadow: 0 14px 30px rgba(107, 74, 46, 0.18);
+  gap: 0.5rem;
+  border-radius: 0.6rem;
+  background: var(--color-ink);
+  padding-inline: 1.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-shell);
+  transition: background 0.2s ease, transform 0.2s ease;
 }
 
 .cta-primary:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 18px 34px rgba(107, 74, 46, 0.22);
+  background: #52463f;
 }
 
 .cta-secondary {
   display: inline-flex;
-  height: 3rem;
+  height: 2.75rem;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
-  border: 1px solid rgba(107, 74, 46, 0.35);
-  background: rgba(253, 251, 240, 0.72);
-  padding-inline: 1.6rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--color-oak);
-  transition: all 0.2s ease;
+  gap: 0.5rem;
+  border-radius: 0.6rem;
+  background: rgba(255, 255, 255, 0.75);
+  padding-inline: 1.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-ink);
+  transition: background 0.2s ease;
 }
 
 .cta-secondary:hover {
-  background: var(--color-oak);
-  color: var(--color-cream);
-  border-color: var(--color-oak);
+  background: #fff;
 }
 
 /* Admin panel form fields */
@@ -134,4 +128,166 @@ select {
 .admin-input:focus {
   outline: 2px solid var(--color-bronze);
   outline-offset: 1px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* Titular con contorno y sombra cálida */
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(1deg); }
+}
+.animate-float { animation: floatSlow 5.5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-float { animation: none; }
+}
+
+/* Tarjeta de producto: elevación suave y frasco que sube */
+.product-card {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+}
+.product-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 18px 34px -10px rgba(58, 50, 45, 0.14);
+}
+.product-card .bottle {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.product-card:hover .bottle {
+  transform: translateY(-6px) scale(1.03);
+}
+
+/* Cabecera de la ficha: curva inferior en móvil (como el video), bloque redondeado en escritorio */
+.product-hero {
+  border-radius: 0 0 50% 50% / 0 0 14% 14%;
+}
+@media (min-width: 640px) {
+  .product-hero {
+    border-radius: 2rem;
+  }
+}
+
+/* Transición compartida tarjeta → ficha (React <ViewTransition share="morph">) */
+::view-transition-group(.morph) {
+  animation-duration: 480ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  35% {
+    filter: blur(2px);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 260ms;
+}
+
+/* Entrada escalonada del detalle de la ficha */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Aparición al hacer scroll, sin JavaScript (donde el navegador lo soporta) */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% entry 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .reveal {
+    animation: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Encabezado y pie */
+@keyframes slideUp { from { opacity: 0; transform: translateY(70%); } to { opacity: 1; transform: none; } }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-12px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes bump { 0%,100% { transform: scale(1); } 35% { transform: scale(1.14) rotate(-4deg); } 65% { transform: scale(0.96); } }
+.nav-link { position: relative; }
+.nav-link::after {
+  content: ""; position: absolute; left: 0.75rem; right: 0.75rem; bottom: 0.2rem; height: 1.5px;
+  background: var(--color-terracotta); transform: scaleX(0); transform-origin: right; transition: transform 0.3s cubic-bezier(0.22,1,0.36,1);
+}
+.nav-link:hover::after { transform: scaleX(1); transform-origin: left; }
+.footer-mark {
+  color: transparent; -webkit-text-stroke: 1px rgba(245, 230, 218, 0.22);
+  background: linear-gradient(180deg, rgba(216,164,143,0.35), transparent 75%); -webkit-background-clip: text; background-clip: text;
+}
+
+/*
+ * Tipografía: una sola familia (Plus Jakarta Sans) y seis estilos, los mismos del carrusel.
+ * Cinzel queda solo para el logotipo. En una capa para que las utilidades de color o tamaño
+ * de Tailwind puedan ajustarlos (p. ej. `t-kicker text-shell/55` sobre fondo oscuro).
+ */
+@layer components {
+  /* Antetítulo: casa, categoría, etiqueta de sección */
+  .t-kicker, .eyebrow {
+    font-size: 0.6875rem; font-weight: 700; line-height: 1.3;
+    text-transform: uppercase; letter-spacing: 0.14em; color: rgb(58 50 45 / 0.6);
+  }
+  /* Título de sección: el encabezado del carrusel */
+  .t-section {
+    font-size: 1rem; font-weight: 800; line-height: 1.2;
+    text-transform: uppercase; letter-spacing: 0.06em; color: var(--color-ink);
+  }
+  @media (min-width: 640px) { .t-section { font-size: 1.125rem; } }
+  /* Titular grande: el nombre de la tarjeta, en grande. Mayúscula inicial, sin contorno */
+  .t-display {
+    font-weight: 800; line-height: 1.04; letter-spacing: -0.02em;
+    color: var(--color-ink); text-wrap: balance;
+  }
+  /* Nombre de producto o de opción */
+  .t-name { font-weight: 800; line-height: 1.15; letter-spacing: -0.005em; color: var(--color-ink); }
+  /* Precio */
+  .t-price { font-weight: 600; font-variant-numeric: tabular-nums; }
+  /* Nota corta junto a un título */
+  .t-note { font-size: 0.75rem; font-weight: 500; line-height: 1.4; color: var(--color-stone); }
+}
+
+/* Logo: la V se traza, la gota cae y el destello titila */
+.monogram .mono-drop { transform-box: fill-box; transform-origin: 50% 0%; }
+.monogram .mono-spark { transform-box: fill-box; transform-origin: center; }
+.mono-intro .mono-serif { animation: monoFade 0.5s ease both; }
+.mono-intro .mono-stem { transform-box: fill-box; transform-origin: 0 0; animation: monoStem 0.55s cubic-bezier(0.65,0,0.35,1) 0.1s both; }
+.mono-intro .mono-curve { stroke-dasharray: 1; animation: monoDraw 0.6s cubic-bezier(0.65,0,0.35,1) 0.55s both; }
+.mono-intro .mono-drop { animation: monoDrop 0.75s cubic-bezier(0.34,1.4,0.64,1) 1.05s both; }
+.mono-intro .mono-spark { animation: monoSpark 0.9s ease 1.6s both; }
+.logo-link:hover .mono-drop { animation: monoSway 0.9s ease-in-out; }
+.logo-link:hover .mono-spark { animation: monoSpark 0.9s ease 0.15s; }
+@keyframes monoFade { from { opacity: 0; } }
+@keyframes monoStem { from { transform: scaleY(0) scaleX(0.6); } }
+@keyframes monoDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes monoDrop { 0% { opacity: 0; transform: translateY(-55%) scale(0.6, 0.8); } 60% { opacity: 1; transform: translateY(4%) scale(1.06, 0.92); } 100% { transform: none; } }
+@keyframes monoSway { 30% { transform: rotate(-9deg); } 65% { transform: rotate(6deg); } 100% { transform: none; } }
+@keyframes monoSpark { 0%, 100% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.9) rotate(45deg); opacity: 0.85; } }
+/* Gota que cae en la bolsa al añadir */
+.bag-drop { animation: bagDrop 0.5s cubic-bezier(0.55,0,1,0.45) both; }
+@keyframes bagDrop { 0% { opacity: 0; transform: translateY(-34px) scale(0.7); } 25% { opacity: 1; } 85% { opacity: 1; transform: translateY(10px) scale(1); } 100% { opacity: 0; transform: translateY(14px) scale(0.5, 0.3); } }
+@media (prefers-reduced-motion: reduce) {
+  .mono-intro *, .logo-link:hover .monogram *, .bag-drop { animation: none !important; }
 }

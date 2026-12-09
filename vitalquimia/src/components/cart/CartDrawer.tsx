@@ -32,12 +32,12 @@ export function CartDrawer() {
         role="dialog"
         aria-modal="true"
         aria-label="Tu bolsa"
-        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-cream shadow-2xl transition-transform duration-300 ${
+        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-shell shadow-2xl transition-transform duration-300 ${
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
         <header className="flex items-center justify-between border-b border-sand px-6 py-5">
-          <h2 className="font-display text-lg tracking-[0.14em] text-oak">TU BOLSA</h2>
+          <h2 className="t-section">Tu bolsa</h2>
           <button
             type="button"
             onClick={close}
@@ -52,12 +52,12 @@ export function CartDrawer() {
 
         {lines.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center gap-4 px-8 text-center">
-            <p className="font-serif text-2xl italic text-oak">Tu bolsa está vacía</p>
+            <p className="t-name text-lg">Tu bolsa está vacía</p>
             <p className="text-sm text-stone">Descubre las esencias de las grandes casas.</p>
             <Link
               href="/tienda"
               onClick={close}
-              className="mt-2 rounded-full bg-oak px-6 py-3 text-xs uppercase tracking-[0.2em] text-cream hover:bg-ink"
+              className="mt-2 rounded-md bg-ink px-6 py-3 text-sm font-semibold text-shell hover:bg-[#52463f]"
             >
               Ver la tienda
             </Link>
@@ -72,7 +72,7 @@ export function CartDrawer() {
               </p>
               <div className="mt-2 h-1 rounded-full bg-sand">
                 <div
-                  className="h-1 rounded-full bg-bronze transition-all"
+                  className="h-1 rounded-full bg-terracotta transition-all"
                   style={{ width: `${Math.min(100, (subtotal / site.freeShippingFrom) * 100)}%` }}
                 />
               </div>
@@ -82,14 +82,14 @@ export function CartDrawer() {
             </div>
             <footer className="border-t border-sand px-6 py-5">
               <div className="flex items-baseline justify-between">
-                <span className="eyebrow text-stone">Subtotal</span>
-                <span className="text-xl font-medium">{formatPrice(subtotal)}</span>
+                <span className="t-kicker">Subtotal</span>
+                <span className="t-price text-xl text-ink">{formatPrice(subtotal)}</span>
               </div>
               <p className="mt-1 text-xs text-stone">Impuestos y envío se calculan al pagar.</p>
               <Link
                 href="/carrito"
                 onClick={close}
-                className="mt-4 flex h-12 items-center justify-center rounded-full bg-oak text-xs uppercase tracking-[0.2em] text-cream hover:bg-ink"
+                className="mt-4 flex h-12 items-center justify-center rounded-md bg-ink text-sm font-semibold text-shell hover:bg-[#52463f]"
               >
                 Finalizar compra
               </Link>
