@@ -28,11 +28,24 @@ export type CatalogRow = Record<Column, string> & {
   actualizado?: string;
 };
 
+/** Precio sugerido para una presentación, pendiente de que un administrador lo apruebe o lo descarte. */
+export type PriceSuggestion = {
+  precio: number;
+  /** Cómo aparece el producto en la lista, para revisar el cruce de nombres. */
+  nombreLista: string;
+  /** Archivo del que salió, p. ej. «Vitalquimia SAS.xlsx». */
+  archivo: string;
+  cargado: string;
+  por: string;
+};
+
 /** Shape of the catalog JSON stored in S3. */
 export type StoredCatalog = {
   rows: CatalogRow[];
   updatedAt: string;
   updatedBy?: string;
+  /** Precios sugeridos por presentación (rowKey). La tienda no los usa: solo /admin. */
+  sugeridos?: Record<string, PriceSuggestion>;
 };
 
 export const GENDERS = ["Dama", "Hombre", "Unisex"] as const;

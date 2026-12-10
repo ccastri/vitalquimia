@@ -294,7 +294,7 @@ export async function saveRow(originalKey: string | null, input: CatalogRow): Pr
     else rows.push(row);
 
     try {
-      await writeCatalog({ rows, updatedAt: row.actualizado!, updatedBy: operator }, current.etag);
+      await writeCatalog({ ...current.data, rows, updatedAt: row.actualizado!, updatedBy: operator }, current.etag);
       updateTag("catalog");
       await logCatalogChange(operator, rowLabel(row), describeRowChange(before, row));
       return { ok: true, rows };

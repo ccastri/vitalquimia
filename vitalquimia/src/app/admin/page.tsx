@@ -1,10 +1,12 @@
 import { Suspense } from "react";
 import { requireOperatorInfo } from "@/lib/admin-session";
-import { listCatalogChanges } from "@/lib/catalog-log";
+import { listCatalogChanges, rowLabel } from "@/lib/catalog-log";
+import { pendingSuggestions } from "@/lib/price-suggestions";
 import { ordersEnabled } from "@/lib/orders";
 import { readCatalog, s3Enabled } from "@/lib/s3";
 import { AdminHeader } from "./AdminHeader";
 import { CatalogEditor } from "./CatalogEditor";
+import { PriceSuggestions } from "./PriceSuggestions";
 
 export default function AdminPage() {
   return (
@@ -34,7 +36,25 @@ async function AdminCatalog() {
         <code>aws sso login</code>); en Vercel, el rol <code>AWS_ROLE_ARN</code> o los permisos del bucket.
       </Notice>
     ) : catalog ? (
-      <CatalogEditor initialRows={catalog.data.rows} canEdit={role === "admin"} />
+      <>
+        {role === "admin" && (
+          <PriceSuggestions
+            items={pendingSuggestions(catalog.data.rows, catalog.data.sugeridos).map(({ key, s, row }) => ({
+              key,
+              label: rowLabel(row),
+              casa: row.casa,
+              costo: Number(row.costo) || 0,
+              precio: Number(row.precio) || 0,
+              sugerido: s.precio,
+              nombreLista: s.nombreLista,
+              archivo: s.archivo,
+              cargado: s.cargado,
+              por: s.por,
+            }))}
+          />
+        )}
+        <CatalogEditor initialRows={catalog.data.rows} canEdit={role === "admin"} />
+      </>
     ) : (
       <Notice>
         El catálogo todavía no está en S3. Ejecuta <code>pnpm migrar</code> para cargar el Excel y las fotos.

@@ -54,7 +54,7 @@ export async function applyCatalogImport(form: FormData): Promise<ImportApplied>
   if (!plan.nuevas.length && !plan.cambios.length) return { ok: false, error: "El archivo no trae cambios." };
 
   try {
-    await writeCatalog({ rows: plan.result, updatedAt: new Date().toISOString(), updatedBy: op }, current.etag);
+    await writeCatalog({ ...current.data, rows: plan.result, updatedAt: new Date().toISOString(), updatedBy: op }, current.etag);
   } catch (error) {
     if (error instanceof CatalogConflictError) {
       return { ok: false, stale: true, error: "Alguien guardó un cambio en este momento. Revisa de nuevo antes de aplicar." };

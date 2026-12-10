@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import {
   GENDERS,
   PRESENTATIONS,
@@ -13,6 +13,7 @@ import {
 import { formatPrice } from "@/lib/site";
 import { createUploadUrl, saveRow } from "./actions";
 import { BulkImport } from "./BulkImport";
+import { PriceListImport } from "./PriceListImport";
 
 type Editing = { originalKey: string | null; row: CatalogRow };
 
@@ -43,11 +44,23 @@ async function compressPhoto(file: File): Promise<File> {
 export function CatalogEditor({ initialRows, canEdit = true }: { initialRows: CatalogRow[]; canEdit?: boolean }) {
   const router = useRouter();
   const [rows, setRows] = useState(initialRows);
+  // Si el servidor trae otro catálogo (p. ej. después de aprobar precios sugeridos), se muestra ese.
+  const [prevInitial, setPrevInitial] = useState(initialRows);
+  if (initialRows !== prevInitial) {
+    setPrevInitial(initialRows);
+    setRows(initialRows);
+  }
   const [query, setQuery] = useState("");
   const [showInactive, setShowInactive] = useState(true);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
-  const [importing, setImporting] = useState(false);
+  // Cargar Excel tiene dos caminos: la lista de precios (sugerencias por aprobar) o el catálogo completo.
+  const [importing, setImporting] = useState<null | "precios" | "catalogo">(null);
+  const menu = useRef<HTMLDetailsElement>(null);
+  const choose = (what: "precios" | "catalogo") => {
+    menu.current?.removeAttribute("open");
+    setImporting(what);
+  };
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -81,9 +94,23 @@ export function CatalogEditor({ initialRows, canEdit = true }: { initialRows: Ca
             ⬇ Descargar Excel
           </a>
           {canEdit && (
-            <button type="button" onClick={() => setImporting(true)} className="cta-secondary h-11 ring-1 ring-ink/10">
-              ⬆ Cargar Excel
-            </button>
+            <details ref={menu} className="relative">
+              <summary className="cta-secondary h-11 cursor-pointer list-none ring-1 ring-ink/10 [&::-webkit-details-marker]:hidden">
+                ⬆ Cargar Excel ▾
+              </summary>
+              <div className="absolute right-0 z-30 mt-2 w-80 overflow-hidden rounded-xl bg-white shadow-xl ring-1 ring-ink/10">
+                <button type="button" onClick={() => choose("precios")} className="block w-full px-4 py-3 text-left hover:bg-cream">
+                  <span className="t-name text-sm">Lista de precios</span>
+                  <span className="t-note block text-xs">
+                    Formato «Vitalquimia SAS.xlsx» (Perfume + precio). Quedan como precios sugeridos para aprobar.
+                  </span>
+                </button>
+                <button type="button" onClick={() => choose("catalogo")} className="block w-full border-t border-ink/[0.06] px-4 py-3 text-left hover:bg-cream">
+                  <span className="t-name text-sm">Catálogo completo</span>
+                  <span className="t-note block text-xs">El archivo de «Descargar Excel», editado. Muestra los cambios antes de aplicar.</span>
+                </button>
+              </div>
+            </details>
           )}
         </div>
         {canEdit && (
@@ -142,12 +169,14 @@ export function CatalogEditor({ initialRows, canEdit = true }: { initialRows: Ca
         {!visible.length && <li className="px-4 py-6 text-center text-stone">Sin resultados.</li>}
       </ul>
 
-      {importing && (
+      {importing === "precios" && <PriceListImport onClose={() => setImporting(null)} onLoaded={() => router.refresh()} />}
+
+      {importing === "catalogo" && (
         <BulkImport
-          onClose={() => setImporting(false)}
+          onClose={() => setImporting(null)}
           onApplied={(next, text) => {
             setRows(next);
-            setImporting(false);
+            setImporting(null);
             setFlash(text);
             router.refresh();
           }}

@@ -20,7 +20,18 @@ Pestañas: **Pedidos** (al entrar), **Resumen**, **Catálogo** y **Estado**.
 
 Las fotos se reducen en el navegador a 1600 px en WebP antes de subirse, así una foto de 6 MB del celular queda en unos cientos de KB. Cada guardado queda en el **Historial de cambios**, al pie de la página: quién cambió qué precio, foto o estado, y cuándo. Ese historial se guarda 2 años.
 
-**Cambios en masa con Excel:**
+**⬆ Cargar Excel** tiene dos opciones:
+
+- **Lista de precios.** Usa el formato de «Vitalquimia SAS.xlsx»: una columna `Perfume` y otra `precio`. También sirve una lista con «Precio Venta Sugerido (PVP)».
+  - El panel cruza los nombres con el catálogo, sin importar cómo estén escritos. Por ejemplo, «9 PM (Afnan)» = «9PM», y «Haya Cofre (Lattafa)» = Haya en presentación Cofre.
+  - Lo que encuentra queda como **precio sugerido**. La tienda no cambia todavía.
+  - En la sección **Precios sugeridos** se ven el precio actual y el sugerido, cuánto cambia, el margen sobre el costo y cómo aparece el producto en la lista, para revisar el cruce. Se marca «⚠ bajo el costo» si el sugerido es menor que el costo.
+  - Cada precio se **aprueba** o se **descarta**, uno por uno o varios seleccionados. Al aprobar, cambia en la tienda de inmediato y queda en el historial.
+  - Una lista nueva reemplaza las sugerencias que estén pendientes.
+  - Los productos de la lista que no están en el catálogo se ignoran. Las presentaciones del catálogo que no aparecen en la lista se muestran al cargarla y su precio queda igual.
+- **Catálogo completo.** Es el flujo de abajo.
+
+**Cambios en masa con Excel (catálogo completo):**
 1. **⬇ Descargar Excel**: baja el catálogo actual. Trae listas desplegables y una hoja de instrucciones.
 2. Cámbialo en Excel: precios, `activo`, `agotado`, `nuevo`, nombres. Para agregar filas nuevas, escríbelas al final.
 3. **⬆ Cargar Excel**: muestra una vista previa con las filas nuevas, las que cambian (antes → después) y las que tienen errores, con su número de fila. No se guarda nada hasta **Aplicar**.
