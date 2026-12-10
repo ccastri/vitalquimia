@@ -13,6 +13,19 @@ La Google Sheet sigue funcionando como respaldo: si S3 no está configurado, la 
 
 Las fotos se suben directamente del navegador a S3 (PNG, JPG o WebP, máx. 8 MB). Cada guardado queda registrado con el nombre del operador y la fecha.
 
+## Pedidos (`/admin/pedidos`)
+
+Cada pedido del checkout se guarda en la tabla DynamoDB **`vitalquimia-pedidos`** antes de abrir WhatsApp, con un número `VQ-AAMMDD-XXXX` que va en el mensaje. Los precios se recalculan en el servidor con el catálogo (no se confía en el navegador). Si la tabla no está configurada o falla, el cliente igual llega a WhatsApp: no se pierde la venta.
+
+En **`/admin/pedidos`** los operadores ven los pedidos (más recientes primero), los buscan por número, cliente, celular o ciudad, y cambian su estado: *Nuevo → Confirmado → Enviado → Entregado* o *Cancelado*. Cada cambio queda en el **historial** del pedido (estado, operador y hora), visible como línea de tiempo en el detalle.
+
+**Pedidos simultáneos:**
+- Cada pedido es un ítem independiente escrito con `attribute_not_exists(id)`: muchos clientes a la vez no se bloquean ni se pisan (no hay contador ni stock compartido).
+- **Doble envío del mismo cliente** (doble clic, reintento con mala señal): el navegador manda un UUID por intento; el pedido y la marca `intento#<uuid>` se escriben en una sola transacción, y un reenvío devuelve el mismo número. Las marcas se borran solas en 24 h (TTL `expira`).
+- **Dos operadores cambian el mismo pedido:** bloqueo optimista; el cambio solo se aplica si el estado sigue siendo el que vio el operador. Si no, se le avisa quién lo cambió y se muestra el estado actual.
+
+Configuración: `terraform apply` en `../infra` (crea la tabla y los permisos) y `PEDIDOS_TABLE=vitalquimia-pedidos` en `.env.local` y en Vercel (Production y Preview); vuelve a desplegar. La tabla guarda nombre, celular y dirección de clientes: no la compartas ni exportes fuera de la cuenta.
+
 ## Catálogo en S3: configuración (una sola vez)
 
 La infraestructura (bucket, CloudFront, permisos y CORS) está como Terraform en la carpeta **`infra/`**, al lado de este proyecto. Ver [`../infra/README.md`](../infra/README.md).
@@ -74,7 +87,7 @@ El hosting se identifica ante AWS con un token firmado y recibe credenciales tem
 - **Vercel** (ya conectado en `src/lib/s3.ts`: si existe `AWS_ROLE_ARN`, la app usa ese rol vía OIDC):
   1. En `../infra/terraform.tfvars` define `vercel_team_slug` (el slug de tu equipo en Vercel, el de la URL `vercel.com/<slug>`) y `vercel_project_name` (el nombre exacto del proyecto). Ejecuta `terraform apply`: crea el proveedor OIDC y el rol `vitalquimia-vercel`, que solo pueden usar los entornos *production* y *preview* de ese proyecto.
   2. En Vercel → proyecto → **Settings → Security → Secure backend access with OIDC federation**: actívalo con **Issuer Mode: Team**.
-  3. Agrega la variable `AWS_ROLE_ARN` con el valor de `terraform output vercel_role_arn` (en Production y Preview), además de `AWS_REGION`, `S3_BUCKET`, `S3_PUBLIC_URL`, `ADMIN_OPERADORES` y `ADMIN_SESSION_SECRET`. **No** pongas `AWS_PROFILE` ni llaves de acceso.
+  3. Agrega la variable `AWS_ROLE_ARN` con el valor de `terraform output vercel_role_arn` (en Production y Preview), además de `AWS_REGION`, `S3_BUCKET`, `S3_PUBLIC_URL`, `PEDIDOS_TABLE`, `ADMIN_OPERADORES` y `ADMIN_SESSION_SECRET`. **No** pongas `AWS_PROFILE` ni llaves de acceso.
   4. Vuelve a desplegar. Si el rol no está bien configurado, la tienda sigue funcionando con el catálogo de respaldo y `/admin` muestra el error al guardar.
 - **AWS (Amplify, ECS, EC2, Lambda):** asigna el rol al servicio; el SDK lo toma solo, sin variables.
 - Solo si tu hosting no soporta nada de esto, usa llaves de acceso de un usuario IAM con la política mínima y rótalas cada 90 días.

@@ -5,7 +5,7 @@
 import "server-only";
 import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
-import { awsCredentialsProvider } from "@vercel/functions/oidc";
+import { awsClientConfig } from "./aws";
 import type { StoredCatalog } from "./catalog-rows";
 
 export const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
@@ -28,16 +28,8 @@ let client: S3Client | undefined;
 // S3-compatible services (Cloudflare R2, MinIO…): set AWS_ENDPOINT_URL_S3 and, if needed, S3_FORCE_PATH_STYLE=true.
 const s3 = () =>
   (client ??= new S3Client({
-    region: process.env.AWS_REGION,
+    ...awsClientConfig("vitalquimia-tienda"),
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
-    // On Vercel: exchange the deployment's OIDC token for temporary credentials of this role.
-    credentials: process.env.AWS_ROLE_ARN
-      ? awsCredentialsProvider({
-          roleArn: process.env.AWS_ROLE_ARN,
-          roleSessionName: "vitalquimia-tienda",
-          clientConfig: { region: process.env.AWS_REGION },
-        })
-      : undefined,
   }));
 
 export class CatalogConflictError extends Error {}

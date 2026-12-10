@@ -2,10 +2,11 @@ import { useId } from "react";
 import type { BottleShape } from "@/lib/products";
 
 /**
- * Monograma V con la gota de esencia, del logo de Vitalquimia. La gota va rellena de "perfume"
- * (ámbar → terracota): es el único punto de color de la marca. Con `intro`, la V se traza sola
- * y la gota cae al final (solo al cargar; respeta "reducir movimiento"). Dentro de un enlace con
- * la clase `logo-link`, la gota se balancea y el destello titila al pasar el cursor.
+ * Monograma: una V gruesa y redondeada (el mismo peso de los titulares) que funciona como embudo
+ * de alquimia, con la gota de esencia cayendo dentro. Sombra arcilla desplazada para darle
+ * volumen. La gota es el único punto de color (ámbar → terracota). Con `intro`, la V se traza y
+ * la gota cae (solo al cargar; respeta "reducir movimiento"). Dentro de `.logo-link`, la gota se
+ * balancea y el destello titila al pasar el cursor.
  */
 export function Monogram({
   className = "",
@@ -19,35 +20,25 @@ export function Monogram({
   intro?: boolean;
 }) {
   const id = `g${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const v = "M22 26 L60 96 L98 26";
   return (
     <svg viewBox="0 0 120 120" className={`monogram ${intro ? "mono-intro" : ""} ${className}`} aria-hidden="true">
-      {essence ? (
-        <defs>
-          <linearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
-            <stop offset="0" stopColor="#F3CF86" />
-            <stop offset="0.55" stopColor="#E9A27F" />
-            <stop offset="1" stopColor="#C97B63" />
-          </linearGradient>
-        </defs>
-      ) : null}
-      <g className="mono-serif">
-        <line x1="10" y1="18" x2="44" y2="18" stroke={color} strokeWidth="2" />
-        <line x1="76" y1="18" x2="106" y2="18" stroke={color} strokeWidth="2" />
-      </g>
-      <polygon className="mono-stem" points="18,18 34,18 64,104 58,104" fill={color} />
-      <path className="mono-curve" d="M60 104 C 68 80, 80 48, 92 18" fill="none" stroke={color} strokeWidth="2" pathLength={1} />
+      <defs>
+        <linearGradient id={id} x1="0.2" y1="0" x2="0.6" y2="1">
+          <stop offset="0" stopColor="#F6D58F" />
+          <stop offset="0.55" stopColor="#EBA27F" />
+          <stop offset="1" stopColor="#C97B63" />
+        </linearGradient>
+      </defs>
+      <path className="mono-shadow" d={v} transform="translate(4 5)" fill="none" stroke="#D8A48F" strokeOpacity="0.55" strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
+      <path className="mono-v" d={v} fill="none" stroke={color} strokeWidth="15" strokeLinecap="round" strokeLinejoin="round" pathLength={1} />
       <g className="mono-drop">
         <path
-          d="M92 56 C 85 68, 82 76, 82 82 a 10 10 0 0 0 20 0 c 0 -6 -3 -14 -10 -26 z"
-          fill={essence ? `url(#${id})` : "none"}
-          stroke={color}
-          strokeWidth="2"
+          d="M60 14 C 53.5 26, 49 34, 49 41 a 11 11 0 0 0 22 0 c 0 -7 -4.5 -15 -11 -27 z"
+          fill={essence ? `url(#${id})` : color}
         />
-        <path
-          className="mono-spark"
-          d="M92 74 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z"
-          fill={essence ? "#fff" : color}
-        />
+        <path d="M54.5 37 q 0.5 -6 4 -11" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="2.2" strokeLinecap="round" />
+        <path className="mono-spark" d="M64 40 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 z" fill="#fff" />
       </g>
     </svg>
   );
@@ -57,7 +48,7 @@ export function Monogram({
 export function EssenceDrop({ className = "" }: { className?: string }) {
   const id = `d${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   return (
-    <svg viewBox="80 54 24 40" className={className} aria-hidden="true">
+    <svg viewBox="47 12 26 42" className={className} aria-hidden="true">
       <defs>
         <linearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
           <stop offset="0" stopColor="#F3CF86" />
@@ -65,16 +56,16 @@ export function EssenceDrop({ className = "" }: { className?: string }) {
           <stop offset="1" stopColor="#C97B63" />
         </linearGradient>
       </defs>
-      <path d="M92 56 C 85 68, 82 76, 82 82 a 10 10 0 0 0 20 0 c 0 -6 -3 -14 -10 -26 z" fill={`url(#${id})`} stroke="#3a322d" strokeWidth="2" />
-      <path d="M92 74 l1.6 4 4 1.6 -4 1.6 -1.6 4 -1.6 -4 -4 -1.6 4 -1.6 z" fill="#fff" />
+      <path d="M60 14 C 53.5 26, 49 34, 49 41 a 11 11 0 0 0 22 0 c 0 -7 -4.5 -15 -11 -27 z" fill={`url(#${id})`} />
+      <path d="M64 40 l1.4 3.4 3.4 1.4 -3.4 1.4 -1.4 3.4 -1.4 -3.4 -3.4 -1.4 3.4 -1.4 z" fill="#fff" />
     </svg>
   );
 }
 
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
-    <span className={`font-display font-semibold tracking-[0.16em] text-ink ${className}`}>
-      VITALQUIMIA
+    <span className={`font-extrabold uppercase tracking-[0.1em] text-ink ${className}`}>
+      Vitalquimia
     </span>
   );
 }
@@ -83,10 +74,10 @@ export function Wordmark({ className = "" }: { className?: string }) {
 export function Lockup({ className = "", dark = false }: { className?: string; dark?: boolean }) {
   return (
     <span className={`flex flex-col ${className}`}>
-      <span className={`font-display text-[1.05rem] font-semibold leading-none tracking-[0.16em] ${dark ? "text-shell" : "text-ink"}`}>
-        VITALQUIMIA
+      <span className={`text-[1.15rem] font-extrabold uppercase leading-none tracking-[0.1em] ${dark ? "text-shell" : "text-ink"}`}>
+        Vitalquimia
       </span>
-      <span className={`t-kicker mt-1.5 text-[8.5px] leading-none tracking-[0.42em] ${dark ? "text-shell/55" : ""}`}>Perfumería árabe</span>
+      <span className={`t-kicker mt-1.5 text-[8.5px] leading-none tracking-[0.36em] ${dark ? "text-shell/55" : ""}`}>Perfumería árabe</span>
     </span>
   );
 }

@@ -272,17 +272,14 @@ img {
 /* Logo: la V se traza, la gota cae y el destello titila */
 .monogram .mono-drop { transform-box: fill-box; transform-origin: 50% 0%; }
 .monogram .mono-spark { transform-box: fill-box; transform-origin: center; }
-.mono-intro .mono-serif { animation: monoFade 0.5s ease both; }
-.mono-intro .mono-stem { transform-box: fill-box; transform-origin: 0 0; animation: monoStem 0.55s cubic-bezier(0.65,0,0.35,1) 0.1s both; }
-.mono-intro .mono-curve { stroke-dasharray: 1; animation: monoDraw 0.6s cubic-bezier(0.65,0,0.35,1) 0.55s both; }
-.mono-intro .mono-drop { animation: monoDrop 0.75s cubic-bezier(0.34,1.4,0.64,1) 1.05s both; }
-.mono-intro .mono-spark { animation: monoSpark 0.9s ease 1.6s both; }
+.mono-intro .mono-v, .mono-intro .mono-shadow { stroke-dasharray: 1; animation: monoDraw 0.75s cubic-bezier(0.65,0,0.35,1) 0.1s both; }
+.mono-intro .mono-shadow { animation-delay: 0.22s; }
+.mono-intro .mono-drop { animation: monoDrop 0.8s cubic-bezier(0.34,1.4,0.64,1) 0.75s both; }
+.mono-intro .mono-spark { animation: monoSpark 0.9s ease 1.4s both; }
 .logo-link:hover .mono-drop { animation: monoSway 0.9s ease-in-out; }
 .logo-link:hover .mono-spark { animation: monoSpark 0.9s ease 0.15s; }
-@keyframes monoFade { from { opacity: 0; } }
-@keyframes monoStem { from { transform: scaleY(0) scaleX(0.6); } }
 @keyframes monoDraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes monoDrop { 0% { opacity: 0; transform: translateY(-55%) scale(0.6, 0.8); } 60% { opacity: 1; transform: translateY(4%) scale(1.06, 0.92); } 100% { transform: none; } }
+@keyframes monoDrop { 0% { opacity: 0; transform: translateY(-70%) scale(0.6, 0.85); } 60% { opacity: 1; transform: translateY(6%) scale(1.08, 0.9); } 100% { transform: none; } }
 @keyframes monoSway { 30% { transform: rotate(-9deg); } 65% { transform: rotate(6deg); } 100% { transform: none; } }
 @keyframes monoSpark { 0%, 100% { transform: scale(1); opacity: 1; } 40% { transform: scale(1.9) rotate(45deg); opacity: 0.85; } }
 /* Gota que cae en la bolsa al añadir */

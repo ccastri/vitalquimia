@@ -23,4 +23,11 @@ data "aws_iam_policy_document" "app" {
       values   = ["productos/*", "catalogo/*"]
     }
   }
+
+  # Pedidos: crear (checkout), leer y listar por fecha, y cambiar el estado (/admin/pedidos). Sin borrar.
+  statement {
+    sid       = "Orders"
+    actions   = ["dynamodb:PutItem", "dynamodb:GetItem", "dynamodb:UpdateItem", "dynamodb:Query"]
+    resources = [aws_dynamodb_table.orders.arn, "${aws_dynamodb_table.orders.arn}/index/por_fecha"]
+  }
 }

@@ -4,6 +4,8 @@ import { randomBytes } from "node:crypto";
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { checkCredentials, endSession, requireOperator, startSession } from "@/lib/admin-session";
+import { ordersEnabled, setOrderState, type StateChange } from "@/lib/orders";
+import { ORDER_STATES, type OrderState } from "@/lib/orders-shared";
 import {
   COLUMNS,
   GENDERS,
@@ -65,6 +67,24 @@ export async function createUploadUrl(input: {
   const key = `productos/${folder}/${Date.now()}-${randomBytes(4).toString("hex")}.${ext}`;
   const { url, fields } = await presignImageUpload(key, input.contentType);
   return { url, fields, publicUrl: publicUrl(key) };
+}
+
+// ---------------------------------------------------------------- orders
+
+const isState = (v: unknown): v is OrderState => (ORDER_STATES as readonly unknown[]).includes(v);
+
+/** Cambia el estado de un pedido si nadie lo cambió desde que el operador lo vio (`previo`). */
+export async function changeOrderState(
+  id: string,
+  previo: OrderState,
+  estado: OrderState,
+): Promise<StateChange | { status: "error"; error: string }> {
+  const operator = await requireOperator();
+  if (!ordersEnabled()) return { status: "error", error: "La tabla de pedidos no está configurada." };
+  if (!/^VQ-\d{6}-[A-Z0-9]{4}$/.test(String(id)) || !isState(previo) || !isState(estado)) {
+    return { status: "error", error: "Datos no válidos." };
+  }
+  return setOrderState(id, previo, estado, operator);
 }
 
 // ---------------------------------------------------------------- catalog rows

@@ -3,29 +3,46 @@
 //   ADMIN_SESSION_SECRET=<random string, 32+ characters>
 import "server-only";
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { connection } from "next/server";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 const COOKIE = "vq_admin";
 const MAX_AGE_SECONDS = 60 * 60 * 12;
 
+/**
+ * Lee una variable tolerando cómo suele pegarse en el panel de Vercel: comillas alrededor,
+ * espacios o saltos de línea al final. Sin esto, `"ccastri:clave"` hace que el usuario sea `"ccastri`.
+ */
+function env(name: string) {
+  return (process.env[name] ?? "").trim().replace(/^(["'])([\s\S]*)\1$/, "$2").trim();
+}
+
 function secret() {
-  const value = process.env.ADMIN_SESSION_SECRET ?? "";
+  const value = env("ADMIN_SESSION_SECRET");
   if (value.length < 32) throw new Error("ADMIN_SESSION_SECRET debe tener al menos 32 caracteres.");
   return value;
 }
 
 function operators() {
   const map = new Map<string, string>();
-  for (const entry of (process.env.ADMIN_OPERADORES ?? "").split(",")) {
+  for (const raw of env("ADMIN_OPERADORES").split(/[,\n]/)) {
+    const entry = raw.trim().replace(/^(["'])([\s\S]*)\1$/, "$2");
     const i = entry.indexOf(":");
     if (i > 0) map.set(entry.slice(0, i).trim().toLowerCase(), entry.slice(i + 1).trim());
   }
   return map;
 }
 
-export const adminConfigured = () =>
-  operators().size > 0 && (process.env.ADMIN_SESSION_SECRET ?? "").length >= 32;
+export const adminConfigured = () => configProblem() === null;
+
+/** Qué falta en la configuración, en palabras, o null si está completa. */
+export function configProblem(): string | null {
+  if (operators().size === 0) return "Falta ADMIN_OPERADORES (formato usuario:clave, separados por comas).";
+  const n = env("ADMIN_SESSION_SECRET").length;
+  if (n < 32) return `ADMIN_SESSION_SECRET tiene ${n} caracteres; necesita al menos 32.`;
+  return null;
+}
 
 const sign = (value: string) => createHmac("sha256", secret()).update(value).digest("base64url");
 
@@ -42,6 +59,7 @@ export function checkCredentials(name: string, password: string): string | null 
 }
 
 export async function startSession(user: string) {
+  await connection();
   const payload = Buffer.from(JSON.stringify({ u: user, exp: Date.now() + MAX_AGE_SECONDS * 1000 })).toString(
     "base64url",
   );
@@ -62,6 +80,7 @@ export async function endSession() {
 export async function getOperator(): Promise<string | null> {
   // Read the cookie first: it makes callers request-time, so env changes apply without a rebuild.
   const value = (await cookies()).get(COOKIE)?.value;
+  await connection(); // usa la hora actual: siempre en tiempo de petición, nunca al prerenderizar
   if (!adminConfigured()) return null;
   const [payload, signature] = value?.split(".") ?? [];
   if (!payload || !signature || !same(signature, sign(payload))) return null;

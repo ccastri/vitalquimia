@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { adminConfigured, getOperator } from "@/lib/admin-session";
+import { configProblem, getOperator } from "@/lib/admin-session";
 import { LoginForm } from "./LoginForm";
 
 export default function LoginPage() {
@@ -17,11 +17,12 @@ export default function LoginPage() {
 
 async function LoginGate() {
   if (await getOperator()) redirect("/admin");
-  if (!adminConfigured()) {
+  const problem = configProblem();
+  if (problem) {
     return (
       <p className="mt-6 text-sm text-stone">
-        El panel no está configurado. Define <code>ADMIN_OPERADORES</code> y <code>ADMIN_SESSION_SECRET</code> (ver
-        README).
+        El panel no está configurado: {problem} En Vercel, después de agregar o cambiar una variable hay que volver a
+        desplegar.
       </p>
     );
   }

@@ -10,7 +10,7 @@ import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { track } from "@/lib/analytics";
 import { priceRanges, trustPoints } from "@/lib/marketing";
 import { genders, housesOf } from "@/lib/products";
-import { formatPrice, site, whatsappLink } from "@/lib/site";
+import { displayPhone, formatPrice, site, whatsappLink } from "@/lib/site";
 
 /**
  * Pie de página: cierre con llamada a la acción (asesoría por WhatsApp), promesas de compra,
@@ -27,7 +27,7 @@ export function Footer() {
   const advice = whatsappLink("Hola Vitalquimia, quiero asesoría para elegir un perfume.");
   const lead = (method: string) => () => track("generate_lead", { method });
   const contact = [
-    { href: advice, label: site.whatsapp ? `WhatsApp +${site.whatsapp}` : "WhatsApp", ext: true },
+    { href: advice, label: site.whatsapp ? `WhatsApp ${displayPhone(site.whatsapp)}` : "WhatsApp", ext: true },
     site.email ? { href: `mailto:${site.email}`, label: site.email, ext: false } : null,
     site.instagram ? { href: `https://instagram.com/${site.instagram}`, label: `Instagram @${site.instagram}`, ext: true } : null,
     site.tiktok ? { href: `https://www.tiktok.com/@${site.tiktok}`, label: `TikTok @${site.tiktok}`, ext: true } : null,
@@ -170,7 +170,7 @@ export function Footer() {
 
         {/* Marca grande */}
         <div className="overflow-hidden" aria-hidden="true">
-          <p className="footer-mark mx-auto max-w-[1140px] select-none whitespace-nowrap px-4 text-center font-display text-[11.5vw] font-semibold leading-[0.82] tracking-[0.04em] sm:px-6 lg:text-[9.6rem]">
+          <p className="footer-mark mx-auto max-w-[1140px] select-none whitespace-nowrap px-4 text-center text-[12.5vw] font-extrabold uppercase leading-[0.8] tracking-[0.02em] sm:px-6 lg:text-[10.4rem]">
             VITALQUIMIA
           </p>
         </div>

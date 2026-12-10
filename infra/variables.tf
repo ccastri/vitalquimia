@@ -21,6 +21,12 @@ variable "upload_origins" {
   }
 }
 
+variable "orders_table_name" {
+  description = "Nombre de la tabla DynamoDB de pedidos (en la misma región que el bucket)."
+  type        = string
+  default     = "vitalquimia-pedidos"
+}
+
 variable "cloudfront_price_class" {
   description = "PriceClass_100 = Norte América y Europa (más barato); PriceClass_All = todo el mundo con mejor latencia en Suramérica."
   type        = string

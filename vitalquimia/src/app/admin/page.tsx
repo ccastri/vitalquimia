@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { requireOperator } from "@/lib/admin-session";
 import { readCatalog, s3Enabled } from "@/lib/s3";
@@ -19,8 +20,19 @@ async function AdminCatalog() {
   if (!s3Enabled()) {
     body = <Notice>S3 no está configurado. Define S3_BUCKET, S3_PUBLIC_URL y las credenciales de AWS (ver README).</Notice>;
   } else {
-    const catalog = await readCatalog();
-    body = catalog ? (
+    let catalog: Awaited<ReturnType<typeof readCatalog>> = null;
+    let failure = "";
+    try {
+      catalog = await readCatalog();
+    } catch (error) {
+      failure = error instanceof Error ? error.message : String(error);
+    }
+    body = failure ? (
+      <Notice>
+        No se pudo leer el catálogo en S3: {failure}. En local suele ser la sesión de AWS vencida (
+        <code>aws sso login</code>); en Vercel, el rol <code>AWS_ROLE_ARN</code> o los permisos del bucket.
+      </Notice>
+    ) : catalog ? (
       <CatalogEditor initialRows={catalog.data.rows} />
     ) : (
       <Notice>
@@ -37,6 +49,9 @@ async function AdminCatalog() {
           <h1 className="mt-3 font-display text-3xl tracking-[0.06em] text-oak sm:text-4xl">CATÁLOGO</h1>
         </div>
         <form action={logout} className="flex items-center gap-3 text-sm text-stone">
+          <Link href="/admin/pedidos" className="cta-secondary h-10">
+            Pedidos
+          </Link>
           <span>
             Sesión: <strong className="text-oak">{operator}</strong>
           </span>

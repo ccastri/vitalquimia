@@ -7,6 +7,7 @@ Crea en AWS todo lo que necesita el catálogo:
 | Bucket S3 privado (`vitalquimia-catalogo-<cuenta>`) | Fotos en `productos/` y catálogo en `catalogo/catalogo.json`. Cifrado, versionado (cada guardado se puede recuperar 90 días) y solo HTTPS. |
 | CORS del bucket | Permite que el panel `/admin` suba fotos desde los dominios de `upload_origins`. |
 | CloudFront + Origin Access Control | Sirve las fotos con HTTPS y caché. **Solo puede leer `productos/*`**: el JSON del catálogo (con el costo) nunca es público. |
+| Tabla DynamoDB `vitalquimia-pedidos` | Pedidos del checkout (datos de entrega del cliente, productos, total y estado). Pago por uso, cifrada, con recuperación a cualquier punto de los últimos 35 días y protección contra borrado. |
 | Permission set `VitalquimiaCatalogo` (IAM Identity Center) | Credenciales temporales para tu Mac (`pnpm migrar`, `pnpm dev`), limitadas a este bucket. |
 | Rol `vitalquimia-vercel` + proveedor OIDC (opcional) | Producción en Vercel sin llaves. |
 
@@ -44,9 +45,11 @@ Edita `terraform.tfvars`: región, dominios de la tienda (`upload_origins`), reg
 aws sso login --profile vitalquimia-admin
 export AWS_PROFILE=vitalquimia-admin
 terraform init
-terraform plan     # revisa lo que va a crear
-terraform apply
+./tf.sh plan       # revisa lo que va a crear
+./tf.sh apply
 ```
+
+`./tf.sh` es `terraform` con una verificación previa: si falta `AWS_PROFILE` o la sesión SSO venció, se detiene y te dice qué comando ejecutar. Úsalo en vez de `terraform` (acepta los mismos argumentos).
 
 CloudFront tarda unos minutos en quedar activo la primera vez.
 
@@ -67,6 +70,8 @@ terraform output -raw env_local
 Pega el resultado en `../vitalquimia/.env.local` y sigue con la migración (README principal).
 
 ## Cambios posteriores
+
+- **Tabla de pedidos:** `terraform apply` crea `vitalquimia-pedidos` y da permiso a la app (SSO y rol de Vercel) para crear, leer, listar y cambiar el estado de los pedidos; no para borrarlos. Agrega `PEDIDOS_TABLE=vitalquimia-pedidos` a `.env.local` y a Vercel (Production y Preview) y vuelve a desplegar.
 
 - **Agregar el dominio de la tienda** (para subir fotos desde producción): añádelo a `upload_origins` y ejecuta `terraform apply`.
 - **Dar acceso a otro desarrollador:** créalo en Identity Center y agrégalo a `sso_usernames`. Los operadores del panel `/admin` no necesitan cuenta de AWS.
