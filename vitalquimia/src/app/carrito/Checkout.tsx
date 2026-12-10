@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { cloneElement, useEffect, useRef, useState } from "react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { CartLines } from "@/components/cart/CartLines";
@@ -8,23 +9,29 @@ import { useCart } from "@/components/cart/CartProvider";
 import { toItem, track } from "@/lib/analytics";
 import { deliveryErrors, normalizePhone, type Delivery } from "@/lib/orders-shared";
 import { formatPrice, paymentMethods, site, whatsappLink, type PaymentMethodId } from "@/lib/site";
+import { inquiryMessage, orderMessage, type OrderSummary } from "@/lib/whatsapp-messages";
 import { placeOrder } from "./actions";
+import { CONFIRMATION_KEY } from "./confirmacion/Confirmation";
 
 const EMPTY: Delivery = { nombre: "", celular: "", departamento: "", ciudad: "", direccion: "", barrio: "", notas: "" };
 const STORAGE_KEY = "vitalquimia-entrega-v1";
 
 /**
- * Cierre de compra: datos de entrega + forma de pago. El pedido se guarda primero en la tabla de
- * pedidos (número VQ-…, visible en /admin/pedidos) y luego se envía por WhatsApp ya armado
- * (número, productos, totales, datos y forma de pago) para que el equipo confirme disponibilidad y envío.
- * Si no se puede guardar, igual sigue a WhatsApp: no se pierde la venta.
+ * Cierre de compra: datos de entrega + forma de pago. Dos intenciones separadas:
+ * - "Hacer pedido": guarda el pedido (VQ-…, "Por confirmar" en /admin/pedidos), vacía la bolsa y
+ *   lleva a /carrito/confirmacion. La tienda le escribe al cliente por WhatsApp para confirmar.
+ * - "¿Dudas? Pregúntanos": abre WhatsApp con lo que está mirando; no guarda nada.
+ * Si el pedido no se puede guardar (tabla sin configurar o error), sigue por WhatsApp con el pedido
+ * completo para no perder la venta.
  */
 export function Checkout() {
-  const { lines, subtotal } = useCart();
+  const router = useRouter();
+  const { lines, subtotal, clear } = useCart();
   const [data, setData] = useState<Delivery>(EMPTY);
   const [method, setMethod] = useState<PaymentMethodId>("contraentrega");
   const [errors, setErrors] = useState<Partial<Record<keyof Delivery, string>>>({});
-  const [sent, setSent] = useState<string | false>(false);
+  const [sentByWhatsApp, setSentByWhatsApp] = useState(false);
+  const [placed, setPlaced] = useState(false);
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   // Un UUID por contenido del pedido: reenviar lo mismo (doble clic, reintento) no lo duplica;
@@ -68,39 +75,36 @@ export function Checkout() {
     const sig = JSON.stringify([data, method, lineas]);
     if (attempt.current?.sig !== sig) attempt.current = { sig, id: crypto.randomUUID() };
 
+    const summary: OrderSummary = {
+      id: null,
+      lines: lines.map((l) => ({ qty: l.qty, name: l.product.name, variant: l.variant.label, total: l.total })),
+      subtotal,
+      envioGratis: shippingFree,
+      pago: pay.label,
+      cliente: {
+        nombre: data.nombre.trim(),
+        celular: phone,
+        ciudad: data.ciudad.trim(),
+        departamento: data.departamento.trim(),
+        direccion: data.direccion.trim(),
+        barrio: data.barrio.trim(),
+        notas: data.notas.trim(),
+      },
+    };
+
     setSending(true);
     let orderId: string | null = null;
     try {
       const res = await placeOrder({ cliente: data, pago: method, lineas, intento: attempt.current.id });
       if (res.status === "invalid") {
         setFormError(res.error);
+        setSending(false);
         return;
       }
       if (res.status === "ok") orderId = res.id;
     } catch {
-      // Sin conexión con el servidor: seguimos por WhatsApp sin número de pedido.
-    } finally {
-      setSending(false);
+      // Sin conexión con el servidor: seguimos por WhatsApp.
     }
-
-    const message = [
-      orderId ? `Hola Vitalquimia, quiero hacer este pedido (N.º ${orderId}):` : "Hola Vitalquimia, quiero hacer este pedido:",
-      "",
-      ...lines.map((l) => `• ${l.qty} × ${l.product.name} (${l.variant.label}) — ${formatPrice(l.total)}`),
-      "",
-      `Subtotal: ${formatPrice(subtotal)}`,
-      `Envío: ${shippingFree ? "gratis" : "por confirmar"}`,
-      `Forma de pago: ${pay.label}`,
-      "",
-      "Datos de entrega:",
-      `Nombre: ${data.nombre.trim()}`,
-      `Celular: ${phone}`,
-      `Ciudad: ${data.ciudad.trim()}, ${data.departamento.trim()}`,
-      `Dirección: ${data.direccion.trim()}${data.barrio.trim() ? `, barrio ${data.barrio.trim()}` : ""}`,
-      data.notas.trim() ? `Indicaciones: ${data.notas.trim()}` : "",
-    ]
-      .filter((line, i, all) => line !== "" || all[i - 1] !== "")
-      .join("\n");
 
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
@@ -110,11 +114,30 @@ export function Checkout() {
     track("add_payment_info", { value: subtotal, payment_type: pay.id, items });
     track("begin_checkout", { value: subtotal, payment_type: pay.id, items, ...(orderId ? { order_id: orderId } : {}) });
 
-    const url = whatsappLink(message);
+    if (orderId) {
+      // Pedido registrado: pantalla de confirmación (los datos viajan en esta pestaña, no por la URL).
+      try {
+        sessionStorage.setItem(CONFIRMATION_KEY, JSON.stringify({ ...summary, id: orderId }));
+      } catch {}
+      setPlaced(true);
+      clear();
+      router.push("/carrito/confirmacion");
+      return;
+    }
+
+    // No se pudo registrar: el pedido completo va por WhatsApp para no perder la venta.
+    setSending(false);
+    const url = whatsappLink(orderMessage(summary));
     const win = window.open(url, "_blank", "noopener");
     if (!win) window.location.href = url;
-    setSent(orderId ?? "");
+    setSentByWhatsApp(true);
   };
+
+  const ask = () =>
+    whatsappLink(inquiryMessage(lines.map((l) => ({ qty: l.qty, name: l.product.name, variant: l.variant.label }))));
+
+  // Entre vaciar la bolsa y llegar a la confirmación no mostramos "Tu bolsa está vacía".
+  if (placed) return <p className="py-24 text-center text-stone">Pedido registrado. Abriendo tu confirmación…</p>;
 
   if (lines.length === 0) {
     return (
@@ -242,23 +265,35 @@ export function Checkout() {
           aria-busy={sending}
           className="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-ink text-sm font-semibold text-shell transition hover:bg-[#52463f] disabled:cursor-wait disabled:opacity-70"
         >
-          <WhatsAppIcon className="h-4 w-4" /> {sending ? "Registrando tu pedido…" : "Confirmar pedido por WhatsApp"}
+          {sending ? "Registrando tu pedido…" : "Hacer pedido"}
         </button>
         {formError ? (
           <p role="alert" className="mt-3 rounded-lg bg-white px-3 py-2.5 text-center text-xs font-semibold text-red-700">
             ⚠ {formError}
           </p>
-        ) : sent !== false ? (
+        ) : sentByWhatsApp ? (
           <p role="status" className="mt-3 rounded-lg bg-white px-3 py-2.5 text-center text-xs font-semibold text-ink">
-            {sent ? `Pedido N.º ${sent} registrado. ` : ""}Abrimos WhatsApp con tu pedido. Envía el mensaje y te
-            confirmamos disponibilidad y envío.
+            Abrimos WhatsApp con tu pedido. Envía el mensaje y te confirmamos disponibilidad y envío.
           </p>
         ) : (
           <p className="t-note mt-3 text-center">
-            Te confirmamos disponibilidad y costo de envío por WhatsApp antes de despachar.
+            No pagas nada ahora. Te escribimos por WhatsApp para confirmar disponibilidad y envío antes de despachar.
             {method === "contraentrega" ? " Pagas al recibir." : ""}
           </p>
         )}
+
+        <div className="mt-5 border-t border-ink/10 pt-4 text-center">
+          <a
+            href={ask()}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track("generate_lead", { method: "whatsapp_dudas_checkout", value: subtotal })}
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+          >
+            <WhatsAppIcon className="h-4 w-4" /> ¿Dudas antes de pedir? Pregúntanos por WhatsApp
+          </a>
+          <p className="t-note mt-1">Solo una consulta: no se crea ningún pedido.</p>
+        </div>
       </aside>
     </div>
   );

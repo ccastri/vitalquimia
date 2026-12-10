@@ -19,6 +19,8 @@ type CartContextValue = {
   toast: string | null;
   setQty: (slug: string, variantId: string, qty: number) => void;
   remove: (slug: string, variantId: string) => void;
+  /** Vacía la bolsa (después de hacer un pedido). */
+  clear: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -100,6 +102,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       add,
       setQty,
       remove,
+      clear: () => setRaw([]),
     };
   }, [products, raw, isOpen, toast, add, setQty, remove]);
 

@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
-import { formatPrice, site } from "@/lib/site";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import { track } from "@/lib/analytics";
+import { formatPrice, site, whatsappLink } from "@/lib/site";
+import { inquiryMessage } from "@/lib/whatsapp-messages";
 import { CartLines } from "./CartLines";
 import { useCart } from "./CartProvider";
 
@@ -93,6 +96,17 @@ export function CartDrawer() {
               >
                 Finalizar compra
               </Link>
+              <a
+                href={whatsappLink(
+                  inquiryMessage(lines.map((l) => ({ qty: l.qty, name: l.product.name, variant: l.variant.label }))),
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track("generate_lead", { method: "whatsapp_dudas_bolsa", value: subtotal })}
+                className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-ink underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+              >
+                <WhatsAppIcon className="h-4 w-4" /> ¿Dudas? Pregúntanos por WhatsApp
+              </a>
             </footer>
           </>
         )}

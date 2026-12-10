@@ -15,9 +15,23 @@ Las fotos se suben directamente del navegador a S3 (PNG, JPG o WebP, máx. 8 MB)
 
 ## Pedidos (`/admin/pedidos`)
 
-Cada pedido del checkout se guarda en la tabla DynamoDB **`vitalquimia-pedidos`** antes de abrir WhatsApp, con un número `VQ-AAMMDD-XXXX` que va en el mensaje. Los precios se recalculan en el servidor con el catálogo (no se confía en el navegador). Si la tabla no está configurada o falla, el cliente igual llega a WhatsApp: no se pierde la venta.
+El checkout separa dos intenciones:
 
-En **`/admin/pedidos`** los operadores ven los pedidos (más recientes primero), los buscan por número, cliente, celular o ciudad, y cambian su estado: *Nuevo → Confirmado → Enviado → Entregado* o *Cancelado*. Cada cambio queda en el **historial** del pedido (estado, operador y hora), visible como línea de tiempo en el detalle.
+| El cliente… | Usa | ¿Se guarda pedido? |
+|---|---|---|
+| Quiere comprar | **Hacer pedido** (con datos de entrega y forma de pago) | Sí: queda **Por confirmar** con número `VQ-AAMMDD-XXXX` |
+| Tiene dudas | **¿Dudas? Pregúntanos por WhatsApp** (bolsa, checkout, ficha del producto) | No: abre WhatsApp con lo que está mirando |
+
+Después de **Hacer pedido** la bolsa se vacía y el cliente ve `/carrito/confirmacion`: número, resumen y "te escribimos por WhatsApp para confirmar". Escribir él primero es opcional. La confirmación se lee de la pestaña del cliente (`sessionStorage`); el número nunca sirve para consultar un pedido en el servidor, así nadie ve datos de otro cliente adivinando un número. Los precios se recalculan en el servidor con el catálogo. Si el pedido no se puede guardar (tabla sin configurar o error), el cliente sigue por WhatsApp con el pedido completo para no perder la venta.
+
+**La tienda confirma.** En `/admin/pedidos`, **Escribir al cliente** abre WhatsApp con un mensaje preparado según el estado (en *Por confirmar*: productos, total y "¿confirmamos tu pedido?"). Estados:
+
+```
+Por confirmar → Confirmado → Enviado → Entregado
+Por confirmar → Sin respuesta (no contestó; se puede reactivar) | Cancelado
+```
+
+Los pedidos *Por confirmar* con más de 24 h se resaltan arriba de la lista. Cada cambio queda en el **historial** del pedido (estado, operador y hora), visible como línea de tiempo en el detalle.
 
 **Pedidos simultáneos:**
 - Cada pedido es un ítem independiente escrito con `attribute_not_exists(id)`: muchos clientes a la vez no se bloquean ni se pisan (no hay contador ni stock compartido).
@@ -91,6 +105,67 @@ El hosting se identifica ante AWS con un token firmado y recibe credenciales tem
   4. Vuelve a desplegar. Si el rol no está bien configurado, la tienda sigue funcionando con el catálogo de respaldo y `/admin` muestra el error al guardar.
 - **AWS (Amplify, ECS, EC2, Lambda):** asigna el rol al servicio; el SDK lo toma solo, sin variables.
 - Solo si tu hosting no soporta nada de esto, usa llaves de acceso de un usuario IAM con la política mínima y rótalas cada 90 días.
+
+## Ver las variables de entorno
+
+Úsalo para revisar la configuración, por ejemplo cuando `/admin` dice "no está configurado" o el login falla. Las claves (`ADMIN_OPERADORES`, `ADMIN_SESSION_SECRET`) **no se imprimen completas**: se muestra solo si existen y cuántos caracteres tienen, porque lo que se imprime en la terminal queda en el historial y en capturas de pantalla.
+
+**Local (`.env.local`), sin mostrar valores secretos:**
+
+```bash
+awk -F= '/^[A-Z0-9_]+=/ { k = $1; v = substr($0, index($0, "=") + 1); gsub(/^"|"$/, "", v)
+  if (v == "") v = "(vacía)"
+  else if (k ~ /SECRET|OPERADORES|PASSWORD|KEY|TOKEN/) v = "*** (" length(v) " caracteres)"
+  print k " = " v }' .env.local
+```
+
+Ejemplo de salida:
+
+```
+AWS_REGION = us-east-2
+AWS_PROFILE = vitalquimia
+S3_BUCKET = vitalquimia-catalogo-…
+PEDIDOS_TABLE = vitalquimia-pedidos
+ADMIN_OPERADORES = *** (32 caracteres)
+ADMIN_SESSION_SECRET = *** (64 caracteres)
+```
+
+`ADMIN_SESSION_SECRET` necesita 32 caracteres o más. `ADMIN_OPERADORES` tiene el formato `usuario:clave`, con varios separados por comas.
+
+**Una sola variable** (solo las que no son secretas):
+
+```bash
+grep '^PEDIDOS_TABLE=' .env.local
+```
+
+**Valores que genera Terraform** (región, bucket, URL de las fotos, tabla de pedidos). No contienen secretos:
+
+```bash
+cd ../infra
+AWS_PROFILE=vitalquimia-admin ./tf.sh output -raw env_local   # bloque listo para .env.local
+AWS_PROFILE=vitalquimia-admin ./tf.sh output vercel_role_arn  # valor de AWS_ROLE_ARN en Vercel
+AWS_PROFILE=vitalquimia-admin ./tf.sh output orders_table     # valor de PEDIDOS_TABLE
+```
+
+**Vercel** (necesitas la CLI: `pnpm add -g vercel`, luego `vercel login` y `vercel link` en esta carpeta):
+
+```bash
+vercel env ls                 # nombres y entornos de cada variable (Production / Preview / Development), sin valores
+vercel env ls production      # solo las de producción
+```
+
+Si a una variable le falta un entorno, por ejemplo `PEDIDOS_TABLE` solo en Production, las URLs de Preview no la tienen. Después de agregar o cambiar una variable hay que **volver a desplegar**.
+
+Para ver los valores de Vercel: `vercel env pull .env.vercel --environment=production` los descarga a un archivo (ignorado por git; bórralo al terminar). Las variables marcadas como *Sensitive* llegan vacías: Vercel no las devuelve nunca, ni siquiera a ti.
+
+**AWS: confirmar con qué cuenta y rol estás conectado:**
+
+```bash
+aws sts get-caller-identity --profile vitalquimia        # perfil de la app (pnpm dev, migrar)
+aws sts get-caller-identity --profile vitalquimia-admin  # perfil de Terraform
+```
+
+Si responde *Token is expired*, ejecuta `aws sso login --profile <perfil>`.
 
 ## Respaldo: Google Sheet
 

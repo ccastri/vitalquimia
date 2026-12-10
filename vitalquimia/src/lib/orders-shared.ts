@@ -1,15 +1,26 @@
 // Tipos y reglas de los pedidos que comparten el checkout (navegador) y el servidor.
 
-export const ORDER_STATES = ["nuevo", "confirmado", "enviado", "entregado", "cancelado"] as const;
+/**
+ * Un pedido nace como solicitud ("nuevo", que se muestra "Por confirmar"): el cliente pidió desde
+ * el checkout, pero la venta existe cuando la tienda confirma con él por WhatsApp.
+ *   Por confirmar → Confirmado → Enviado → Entregado
+ *   Por confirmar → Sin respuesta (no contestó; se puede reactivar) | Cancelado
+ * El valor guardado sigue siendo "nuevo" para no migrar los pedidos existentes.
+ */
+export const ORDER_STATES = ["nuevo", "confirmado", "enviado", "entregado", "sin_respuesta", "cancelado"] as const;
 export type OrderState = (typeof ORDER_STATES)[number];
 
 export const STATE_LABEL: Record<OrderState, string> = {
-  nuevo: "Nuevo",
+  nuevo: "Por confirmar",
   confirmado: "Confirmado",
   enviado: "Enviado",
   entregado: "Entregado",
+  sin_respuesta: "Sin respuesta",
   cancelado: "Cancelado",
 };
+
+/** Horas sin confirmar a partir de las cuales un pedido se resalta en /admin/pedidos. */
+export const STALE_HOURS = 24;
 
 export type Delivery = {
   nombre: string;

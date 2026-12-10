@@ -1,8 +1,17 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { ORDER_STATES, STATE_LABEL, type Order, type OrderState, type StateEvent } from "@/lib/orders-shared";
+import { WhatsAppIcon } from "@/components/WhatsAppIcon";
+import {
+  ORDER_STATES,
+  STALE_HOURS,
+  STATE_LABEL,
+  type Order,
+  type OrderState,
+  type StateEvent,
+} from "@/lib/orders-shared";
 import { formatPrice } from "@/lib/site";
+import { customerMessage } from "@/lib/whatsapp-messages";
 import { changeOrderState } from "../actions";
 
 const STATE_ICON: Record<OrderState, string> = {
@@ -10,6 +19,7 @@ const STATE_ICON: Record<OrderState, string> = {
   confirmado: "✓",
   enviado: "➜",
   entregado: "✔",
+  sin_respuesta: "…",
   cancelado: "✕",
 };
 
@@ -18,8 +28,21 @@ const STATE_CLASS: Record<OrderState, string> = {
   confirmado: "bg-cream text-oak ring-1 ring-sand",
   enviado: "bg-cream text-bronze-deep ring-1 ring-sand",
   entregado: "bg-cream text-olive-deep ring-1 ring-sand",
+  sin_respuesta: "bg-cream text-stone ring-1 ring-sand",
   cancelado: "bg-cream text-stone ring-1 ring-sand line-through",
 };
+
+/** Enlace de WhatsApp al cliente con el mensaje preparado para el estado del pedido. */
+function customerLink(o: Order) {
+  const lines = o.items.map((i) => ({ qty: i.cantidad, name: i.nombre, variant: i.variante, total: i.total }));
+  return `https://wa.me/57${o.cliente.celular}?text=${encodeURIComponent(customerMessage(o, lines, o.estado))}`;
+}
+
+/** Horas que lleva un pedido "Por confirmar" (null si no está en ese estado). */
+const waitingHours = (o: Order, now: number) =>
+  o.estado === "nuevo" ? (now - new Date(o.creado).getTime()) / 3_600_000 : null;
+
+const waitingText = (h: number) => (h < 48 ? `hace ${Math.floor(h)} h` : `hace ${Math.floor(h / 24)} días`);
 
 const dateFmt = new Intl.DateTimeFormat("es-CO", {
   timeZone: "America/Bogota",
@@ -34,12 +57,18 @@ export function OrdersBoard({ initialOrders }: { initialOrders: Order[] }) {
   const [open, setOpen] = useState<string | null>(null);
   const [flash, setFlash] = useState<{ ok: boolean; text: string } | null>(null);
   const [pending, startTransition] = useTransition();
+  const [now] = useState(() => Date.now());
 
   const counts = useMemo(() => {
     const c = Object.fromEntries(ORDER_STATES.map((s) => [s, 0])) as Record<OrderState, number>;
     for (const o of orders) c[o.estado]++;
     return c;
   }, [orders]);
+
+  const stale = useMemo(
+    () => orders.filter((o) => (waitingHours(o, now) ?? 0) >= STALE_HOURS).length,
+    [orders, now],
+  );
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -97,6 +126,13 @@ export function OrdersBoard({ initialOrders }: { initialOrders: Order[] }) {
         </select>
       </div>
 
+      {stale > 0 && (
+        <p className="rounded-xl bg-peach px-4 py-3 text-sm text-ink">
+          <strong>⏰ {stale} {stale === 1 ? "pedido lleva" : "pedidos llevan"} más de {STALE_HOURS} h por confirmar.</strong>{" "}
+          Escríbele al cliente (botón «Escribir al cliente» en el detalle) o márcalo como «Sin respuesta».
+        </p>
+      )}
+
       <p role="status" className="min-h-5 text-sm text-stone">
         {flash ? (
           <span className={flash.ok ? "text-olive-deep" : "font-semibold text-red-700"}>
@@ -111,6 +147,8 @@ export function OrdersBoard({ initialOrders }: { initialOrders: Order[] }) {
         {visible.map((o) => {
           const expanded = open === o.id;
           const units = o.items.reduce((n, i) => n + i.cantidad, 0);
+          const waiting = waitingHours(o, now);
+          const late = waiting !== null && waiting >= STALE_HOURS;
           return (
             <li key={o.id} className="px-4 py-3">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
@@ -126,6 +164,12 @@ export function OrdersBoard({ initialOrders }: { initialOrders: Order[] }) {
                   <p className="truncate text-sm text-stone">
                     {dateFmt.format(new Date(o.creado))} · {o.cliente.ciudad} · {units}{" "}
                     {units === 1 ? "unidad" : "unidades"}
+                    {waiting !== null && (
+                      <span className={late ? "font-semibold text-red-700" : ""}>
+                        {" "}
+                        · {late ? "⏰ " : ""}por confirmar {waitingText(waiting)}
+                      </span>
+                    )}
                   </p>
                 </button>
                 <p className="w-28 text-right text-sm text-oak">{formatPrice(o.subtotal)}</p>
@@ -152,16 +196,7 @@ export function OrdersBoard({ initialOrders }: { initialOrders: Order[] }) {
                   <div>
                     <p className="eyebrow text-[0.62rem] text-stone">Entrega</p>
                     <p className="mt-1 text-ink">{o.cliente.nombre}</p>
-                    <p>
-                      <a
-                        href={`https://wa.me/57${o.cliente.celular}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-bronze-deep underline"
-                      >
-                        {o.cliente.celular}
-                      </a>
-                    </p>
+                    <p className="text-stone">{o.cliente.celular}</p>
                     <p className="text-stone">
                       {o.cliente.direccion}
                       {o.cliente.barrio ? `, barrio ${o.cliente.barrio}` : ""}
@@ -193,6 +228,19 @@ export function OrdersBoard({ initialOrders }: { initialOrders: Order[] }) {
                     </p>
                   </div>
                   <History order={o} />
+                  <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+                    <a
+                      href={customerLink(o)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cta-primary inline-flex h-10 items-center gap-2"
+                    >
+                      <WhatsAppIcon className="h-4 w-4" /> Escribir al cliente
+                    </a>
+                    <span className="text-xs text-stone">
+                      Abre WhatsApp con un mensaje para «{STATE_LABEL[o.estado]}» que puedes editar antes de enviar.
+                    </span>
+                  </div>
                 </div>
               )}
             </li>

@@ -9,7 +9,7 @@ import { whatsappLink } from "@/lib/site";
 export function WhatsAppFloat() {
   const path = usePathname();
   // La ficha de producto ya tiene WhatsApp en su barra de compra.
-  if (path.startsWith("/admin") || path.startsWith("/producto") || path === "/carrito") return null;
+  if (path.startsWith("/admin") || path.startsWith("/producto") || path.startsWith("/carrito")) return null;
   return (
     <a
       href={whatsappLink("Hola Vitalquimia, quiero asesoría para elegir un perfume.")}
