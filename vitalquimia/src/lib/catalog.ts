@@ -144,6 +144,7 @@ export function rowsToProducts(rows: string[][]): Product[] {
       presentation,
       price,
       image: imageUrl(get(r, "foto")),
+      ...(yes(get(r, "agotado")) ? { soldOut: true } : {}),
     });
   }
 

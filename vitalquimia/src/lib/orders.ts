@@ -24,7 +24,8 @@ import {
   UpdateCommand,
 } from "@aws-sdk/lib-dynamodb";
 import { awsClientConfig } from "./aws";
-import type { Order, OrderState } from "./orders-shared";
+import { CLOSED_STATES, EDITABLE_STATES, type LogEntry, type Order, type OrderState, type Shipment } from "./orders-shared";
+import type { OrderData } from "./order-input";
 
 const table = () => process.env.PEDIDOS_TABLE ?? "";
 
@@ -64,9 +65,11 @@ const conditionFailed = (error: TransactionCanceledException, index: number) =>
  * Con el mismo `intento` (UUID del navegador) devuelve siempre el mismo pedido, sin duplicarlo.
  */
 export async function createOrder(
-  data: Omit<Order, "id" | "tipo" | "creado" | "estado">,
+  data: Omit<Order, "id" | "tipo" | "creado" | "estado" | "historial">,
   intento: string,
-): Promise<{ id: string; repetido: boolean }> {
+  /** Quién lo registra: "cliente" (checkout) o el operador que lo crea a mano. */
+  por = "cliente",
+): Promise<{ id: string; repetido: boolean; order?: Order }> {
   if (!UUID.test(intento)) throw new Error("Intento de pedido no válido.");
   const markerKey = `intento#${intento.toLowerCase()}`;
 
@@ -79,7 +82,7 @@ export async function createOrder(
       tipo: "pedido",
       creado,
       estado: "nuevo",
-      historial: [{ estado: "nuevo", por: "cliente", en: creado }],
+      historial: [{ estado: "nuevo", por, en: creado }],
     };
     try {
       await db().send(
@@ -96,7 +99,7 @@ export async function createOrder(
           ],
         }),
       );
-      return { id: order.id, repetido: false };
+      return { id: order.id, repetido: false, order };
     } catch (error) {
       if (!(error instanceof TransactionCanceledException)) throw error;
       if (conditionFailed(error, 1)) {
@@ -113,10 +116,46 @@ export async function createOrder(
   throw new Error("No se pudo generar un número de pedido único.");
 }
 
+/** Comprueba que la tabla responde y que el rol puede consultarla (página de estado). */
+export async function checkOrdersTable(): Promise<{ ok: true; total: number } | { ok: false; error: string }> {
+  try {
+    const res = await db().send(
+      new QueryCommand({
+        TableName: table(),
+        IndexName: "por_fecha",
+        KeyConditionExpression: "tipo = :t",
+        ExpressionAttributeValues: { ":t": "pedido" },
+        Select: "COUNT",
+      }),
+    );
+    return { ok: true, total: res.Count ?? 0 };
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : String(error) };
+  }
+}
+
 /** Pedidos más recientes primero. */
 export async function listOrders(limit = 300): Promise<Order[]> {
+  return (await listOrdersPage(limit)).orders;
+}
+
+/** Posición para seguir leyendo pedidos más antiguos (llave del índice, en base64url). */
+const encodeCursor = (key: Record<string, unknown>) => Buffer.from(JSON.stringify(key)).toString("base64url");
+function decodeCursor(cursor: string): Record<string, unknown> | undefined {
+  try {
+    const key = JSON.parse(Buffer.from(cursor, "base64url").toString()) as Record<string, unknown>;
+    const ok = Object.keys(key).every((k) => ["id", "tipo", "creado"].includes(k) && typeof key[k] === "string");
+    return ok && key.tipo === "pedido" ? key : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Una página de pedidos (más recientes primero) y el cursor de la siguiente, si hay más. */
+export async function listOrdersPage(limit = 300, cursor?: string): Promise<{ orders: Order[]; next: string | null }> {
   const orders: Order[] = [];
-  let start: Record<string, unknown> | undefined;
+  let start: Record<string, unknown> | undefined = cursor ? decodeCursor(cursor) : undefined;
+  if (cursor && !start) throw new Error("Cursor no válido.");
   do {
     const res = await db().send(
       new QueryCommand({
@@ -132,7 +171,7 @@ export async function listOrders(limit = 300): Promise<Order[]> {
     orders.push(...((res.Items ?? []) as Order[]));
     start = res.LastEvaluatedKey;
   } while (start && orders.length < limit);
-  return orders;
+  return { orders, next: start ? encodeCursor(start) : null };
 }
 
 export type StateChange =
@@ -149,6 +188,7 @@ export async function setOrderState(
   previo: OrderState,
   estado: OrderState,
   operator: string,
+  envio?: Shipment,
 ): Promise<StateChange> {
   const now = new Date().toISOString();
   try {
@@ -157,7 +197,9 @@ export async function setOrderState(
         TableName: table(),
         Key: { id },
         UpdateExpression:
-          "SET estado = :e, actualizado = :a, actualizadoPor = :o, historial = list_append(if_not_exists(historial, :vacio), :h)",
+          "SET estado = :e, actualizado = :a, actualizadoPor = :o, historial = list_append(if_not_exists(historial, :vacio), :h)" +
+          (envio ? ", envio = :envio" : "") +
+          " ADD version :uno",
         ConditionExpression: "tipo = :t AND estado = :p",
         ExpressionAttributeValues: {
           ":e": estado,
@@ -166,7 +208,9 @@ export async function setOrderState(
           ":a": now,
           ":o": operator,
           ":vacio": [],
+          ":uno": 1,
           ":h": [{ estado, por: operator, en: now }],
+          ...(envio ? { ":envio": envio } : {}),
         },
         ReturnValues: "ALL_NEW",
         ReturnValuesOnConditionCheckFailure: "ALL_OLD",
@@ -178,4 +222,171 @@ export async function setOrderState(
     const current = error.Item ? (await db().send(new GetCommand({ TableName: table(), Key: { id }, ConsistentRead: true }))).Item : undefined;
     return current?.tipo === "pedido" ? { status: "conflict", order: current as Order } : { status: "missing" };
   }
+}
+
+/** Un pedido por número (hoja de empaque, ediciones). */
+export async function getOrder(id: string): Promise<Order | null> {
+  const res = await db().send(new GetCommand({ TableName: table(), Key: { id }, ConsistentRead: true }));
+  return res.Item?.tipo === "pedido" ? (res.Item as Order) : null;
+}
+
+/** Agrega una nota interna. No compite con otros cambios: solo agrega al final de la bitácora. */
+export async function addOrderNote(id: string, texto: string, operator: string): Promise<Order | null> {
+  const entry: LogEntry = { tipo: "nota", texto, por: operator, en: new Date().toISOString() };
+  try {
+    const res = await db().send(
+      new UpdateCommand({
+        TableName: table(),
+        Key: { id },
+        UpdateExpression: "SET bitacora = list_append(if_not_exists(bitacora, :vacio), :n)",
+        ConditionExpression: "tipo = :t",
+        ExpressionAttributeValues: { ":t": "pedido", ":vacio": [], ":n": [entry] },
+        ReturnValues: "ALL_NEW",
+      }),
+    );
+    return res.Attributes as Order;
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) return null;
+    throw error;
+  }
+}
+
+export type OrderEdit = { status: "ok"; order: Order } | { status: "conflict"; order: Order } | { status: "missing" } | { status: "locked" };
+
+/**
+ * Reemplaza productos, entrega y pago si el pedido sigue en un estado editable y nadie lo cambió desde
+ * que el operador lo abrió (`version`). Deja la edición resumida en la bitácora.
+ */
+export async function updateOrderData(
+  id: string,
+  version: number,
+  data: OrderData,
+  operator: string,
+  resumen: string,
+): Promise<OrderEdit> {
+  const now = new Date().toISOString();
+  const states = Object.fromEntries(EDITABLE_STATES.map((s, i) => [`:s${i}`, s]));
+  try {
+    const res = await db().send(
+      new UpdateCommand({
+        TableName: table(),
+        Key: { id },
+        UpdateExpression:
+          "SET cliente = :c, items = :i, subtotal = :st, envioGratis = :eg, pago = :pg, actualizado = :a, actualizadoPor = :o, " +
+          "bitacora = list_append(if_not_exists(bitacora, :vacio), :n) ADD version :uno",
+        ConditionExpression: `tipo = :t AND estado IN (${Object.keys(states).join(", ")}) AND (${
+          version ? "version = :v" : "attribute_not_exists(version)"
+        })`,
+        ExpressionAttributeValues: {
+          ":t": "pedido",
+          ":c": data.cliente,
+          ":i": data.items,
+          ":st": data.subtotal,
+          ":eg": data.envioGratis,
+          ":pg": data.pago,
+          ":a": now,
+          ":o": operator,
+          ":vacio": [],
+          ":uno": 1,
+          ":n": [{ tipo: "edicion", texto: resumen, por: operator, en: now } satisfies LogEntry],
+          ...states,
+          ...(version ? { ":v": version } : {}),
+        },
+        ReturnValues: "ALL_NEW",
+      }),
+    );
+    return { status: "ok", order: res.Attributes as Order };
+  } catch (error) {
+    if (!(error instanceof ConditionalCheckFailedException)) throw error;
+    const current = await getOrder(id);
+    if (!current) return { status: "missing" };
+    if (!EDITABLE_STATES.includes(current.estado)) return { status: "locked" };
+    return { status: "conflict", order: current };
+  }
+}
+
+/** Pedidos creados desde `desde` (ISO), del más reciente al más antiguo. Para el resumen y la exportación. */
+export async function listOrdersSince(desde: string, max = 5000): Promise<Order[]> {
+  const orders: Order[] = [];
+  let start: Record<string, unknown> | undefined;
+  do {
+    const res = await db().send(
+      new QueryCommand({
+        TableName: table(),
+        IndexName: "por_fecha",
+        KeyConditionExpression: "tipo = :t AND creado >= :d",
+        ExpressionAttributeValues: { ":t": "pedido", ":d": desde },
+        ScanIndexForward: false,
+        ExclusiveStartKey: start,
+      }),
+    );
+    orders.push(...((res.Items ?? []) as Order[]));
+    start = res.LastEvaluatedKey;
+  } while (start && orders.length < max);
+  return orders;
+}
+
+/** Pedidos creados antes de `antes` (ISO), del más antiguo al más reciente. Para la conservación de datos. */
+export async function listOrdersBefore(antes: string, max = 500): Promise<Order[]> {
+  const orders: Order[] = [];
+  let start: Record<string, unknown> | undefined;
+  do {
+    const res = await db().send(
+      new QueryCommand({
+        TableName: table(),
+        IndexName: "por_fecha",
+        KeyConditionExpression: "tipo = :t AND creado < :d",
+        ExpressionAttributeValues: { ":t": "pedido", ":d": antes },
+        ExclusiveStartKey: start,
+      }),
+    );
+    orders.push(...((res.Items ?? []) as Order[]));
+    start = res.LastEvaluatedKey;
+  } while (start && orders.length < max);
+  return orders;
+}
+
+/**
+ * Borra los datos personales de un pedido y conserva lo necesario para las cuentas: número, fechas,
+ * productos, totales, estado, ciudad y departamento. Las notas internas se vacían (pueden tener datos
+ * del cliente). No se puede deshacer.
+ */
+export async function anonymizeOrder(order: Order, por: string, motivo: string): Promise<boolean> {
+  if (order.anonimizado) return false;
+  const now = new Date().toISOString();
+  const cliente = { ...order.cliente, nombre: "Cliente anonimizado", celular: "", direccion: "", barrio: "", notas: "" };
+  const bitacora: LogEntry[] = [
+    ...(order.bitacora ?? []).map((b) => (b.tipo === "nota" ? { ...b, texto: "(nota borrada con los datos del cliente)" } : { ...b, texto: "(detalle borrado con los datos del cliente)" })),
+    { tipo: "edicion", texto: `Datos personales borrados: ${motivo}.`, por, en: now },
+  ];
+  try {
+    await db().send(
+      new UpdateCommand({
+        TableName: table(),
+        Key: { id: order.id },
+        UpdateExpression: "SET cliente = :c, bitacora = :b, anonimizado = :a ADD version :uno",
+        ConditionExpression: "tipo = :t AND attribute_not_exists(anonimizado)",
+        ExpressionAttributeValues: { ":t": "pedido", ":c": cliente, ":b": bitacora, ":a": now, ":uno": 1 },
+      }),
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) return false;
+    throw error;
+  }
+}
+
+/** Días que se conservan los datos personales de pedidos cerrados (RETENCION_DIAS, por defecto 2 años). */
+export const retentionDays = () => Math.max(90, Number(process.env.RETENCION_DIAS) || 730);
+
+/** Anonimiza los pedidos cerrados más viejos que el plazo. Devuelve cuántos procesó. */
+export async function applyRetention(): Promise<{ revisados: number; anonimizados: number }> {
+  const cutoff = new Date(Date.now() - retentionDays() * 86_400_000).toISOString();
+  const old = await listOrdersBefore(cutoff);
+  let anonimizados = 0;
+  for (const o of old) {
+    if (o.anonimizado || !CLOSED_STATES.includes(o.estado)) continue;
+    if (await anonymizeOrder(o, "sistema", `plazo de conservación de ${retentionDays()} días`)) anonimizados++;
+  }
+  return { revisados: old.length, anonimizados };
 }

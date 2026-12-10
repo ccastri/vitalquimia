@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import {
   GENDERS,
@@ -11,15 +12,42 @@ import {
 } from "@/lib/catalog-rows";
 import { formatPrice } from "@/lib/site";
 import { createUploadUrl, saveRow } from "./actions";
+import { BulkImport } from "./BulkImport";
 
 type Editing = { originalKey: string | null; row: CatalogRow };
 
-export function CatalogEditor({ initialRows }: { initialRows: CatalogRow[] }) {
+/** Lado mayor máximo de una foto subida: suficiente para la ficha y la grilla, sin archivos de varios MB. */
+const MAX_PHOTO_SIDE = 1600;
+
+/**
+ * Reduce la foto en el navegador antes de subirla (WebP, máx. 1600 px). Las fotos de celular pesan
+ * 3–8 MB y la tienda nunca las muestra a más de ~1200 px. Si el navegador no puede, sube la original.
+ */
+async function compressPhoto(file: File): Promise<File> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_PHOTO_SIDE / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/webp", 0.86));
+    if (!blob || blob.type !== "image/webp" || blob.size >= file.size) return file;
+    return new File([blob], file.name.replace(/\.\w+$/, "") + ".webp", { type: "image/webp" });
+  } catch {
+    return file;
+  }
+}
+
+export function CatalogEditor({ initialRows, canEdit = true }: { initialRows: CatalogRow[]; canEdit?: boolean }) {
+  const router = useRouter();
   const [rows, setRows] = useState(initialRows);
   const [query, setQuery] = useState("");
   const [showInactive, setShowInactive] = useState(true);
   const [editing, setEditing] = useState<Editing | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const visible = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -31,6 +59,7 @@ export function CatalogEditor({ initialRows }: { initialRows: CatalogRow[] }) {
   }, [rows, query, showInactive]);
 
   const withoutPhoto = rows.filter((r) => r.activo === "SI" && !r.foto).length;
+  const soldOut = rows.filter((r) => r.activo === "SI" && r.agotado === "SI").length;
 
   return (
     <div className="space-y-6">
@@ -47,17 +76,29 @@ export function CatalogEditor({ initialRows }: { initialRows: CatalogRow[] }) {
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
           Mostrar ocultos
         </label>
-        <button
-          type="button"
-          className="cta-primary ml-auto"
-          onClick={() => setEditing({ originalKey: null, row: emptyRow() })}
-        >
-          + Nuevo producto
-        </button>
+        <div className="ml-auto flex flex-wrap gap-2">
+          <a href="/admin/catalogo/exportar" download className="cta-secondary h-11 ring-1 ring-ink/10">
+            ⬇ Descargar Excel
+          </a>
+          {canEdit && (
+            <button type="button" onClick={() => setImporting(true)} className="cta-secondary h-11 ring-1 ring-ink/10">
+              ⬆ Cargar Excel
+            </button>
+          )}
+        </div>
+        {canEdit && (
+          <button
+            type="button"
+            className="cta-primary"
+            onClick={() => setEditing({ originalKey: null, row: emptyRow() })}
+          >
+            + Nuevo producto
+          </button>
+        )}
       </div>
 
       <p className="text-sm text-stone">
-        {rows.length} presentaciones · {withoutPhoto} activas sin foto
+        {rows.length} presentaciones · {withoutPhoto} activas sin foto · {soldOut} agotadas
         {flash && <span className="ml-3 text-olive-deep">✓ {flash}</span>}
       </p>
 
@@ -80,22 +121,38 @@ export function CatalogEditor({ initialRows }: { initialRows: CatalogRow[] }) {
                 {r.precio ? formatPrice(Number(r.precio)) : "—"}
               </p>
               <span
-                className={`hidden w-16 text-center text-xs sm:block ${r.activo === "SI" ? "text-olive-deep" : "text-stone/60"}`}
+                className={`hidden w-20 text-center text-xs sm:block ${
+                  r.activo !== "SI" ? "text-stone/60" : r.agotado === "SI" ? "font-semibold text-bronze-deep" : "text-olive-deep"
+                }`}
               >
-                {r.activo === "SI" ? "Visible" : "Oculto"}
+                {r.activo !== "SI" ? "○ Oculto" : r.agotado === "SI" ? "◌ Agotado" : "● Visible"}
               </span>
-              <button
-                type="button"
-                className="cta-secondary h-9 px-4"
-                onClick={() => setEditing({ originalKey: key, row: { ...r } })}
-              >
-                Editar
-              </button>
+              {canEdit && (
+                <button
+                  type="button"
+                  className="cta-secondary h-9 px-4"
+                  onClick={() => setEditing({ originalKey: key, row: { ...r, agotado: r.agotado || "NO" } })}
+                >
+                  Editar
+                </button>
+              )}
             </li>
           );
         })}
         {!visible.length && <li className="px-4 py-6 text-center text-stone">Sin resultados.</li>}
       </ul>
+
+      {importing && (
+        <BulkImport
+          onClose={() => setImporting(false)}
+          onApplied={(next, text) => {
+            setRows(next);
+            setImporting(false);
+            setFlash(text);
+            router.refresh();
+          }}
+        />
+      )}
 
       {editing && (
         <RowForm
@@ -106,6 +163,7 @@ export function CatalogEditor({ initialRows }: { initialRows: CatalogRow[] }) {
             setRows(next);
             setEditing(null);
             setFlash(`${name} guardado. La tienda ya muestra el cambio.`);
+            router.refresh(); // actualiza el historial de cambios de abajo
           }}
         />
       )}
@@ -142,10 +200,11 @@ function RowForm({
   const isNew = editing.originalKey === null;
   const set = (field: keyof CatalogRow) => (value: string) => setRow((r) => ({ ...r, [field]: value }));
 
-  async function upload(file: File) {
+  async function upload(original: File) {
     setError(null);
     setUploading(true);
     try {
+      const file = await compressPhoto(original);
       const ticket = await createUploadUrl({
         product: row.id || row.nombre,
         contentType: file.type,
@@ -221,7 +280,9 @@ function RowForm({
                 }}
               />
             </label>
-            <p className="text-center text-xs text-stone">PNG, JPG o WebP · máx. 8 MB · ideal cuadrada, fondo claro</p>
+            <p className="text-center text-xs text-stone">
+              PNG, JPG o WebP · ideal cuadrada, fondo claro. Se reduce sola a 1600 px antes de subirla.
+            </p>
           </div>
 
           <div className="grid flex-1 grid-cols-2 gap-3">
@@ -261,6 +322,11 @@ function RowForm({
             <div className="col-span-2 flex flex-wrap gap-5 pt-1 text-sm text-ink">
               <Toggle label="Visible en la tienda" checked={row.activo === "SI"} onChange={(v) => set("activo")(v ? "SI" : "NO")} />
               <Toggle label="Nuevo lanzamiento" checked={row.nuevo === "SI"} onChange={(v) => set("nuevo")(v ? "SI" : "NO")} />
+              <Toggle
+                label="Agotado (se ve, no se vende)"
+                checked={row.agotado === "SI"}
+                onChange={(v) => set("agotado")(v ? "SI" : "NO")}
+              />
             </div>
           </div>
         </div>

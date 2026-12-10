@@ -6,12 +6,48 @@ La Google Sheet sigue funcionando como respaldo: si S3 no está configurado, la 
 
 ## Panel de operadores (`/admin`)
 
+Pestañas: **Pedidos** (al entrar), **Resumen**, **Catálogo** y **Estado**.
+
+### Catálogo (`/admin`)
+
 1. Entra a `https://<tu-dominio>/admin` con tu usuario y clave.
 2. **Agregar un producto:** botón **+ Nuevo producto** → llena los datos → **Subir foto** → **Guardar**.
-3. **Cambiar precio, foto u ocultar:** busca el producto → **Editar**. Para ocultarlo (agotado) desmarca *Visible en la tienda*; no se borra nada.
+3. **Cambiar precio o foto:** busca el producto → **Editar**.
+   - **Agotado:** el producto se sigue viendo en la tienda con la etiqueta «Agotado», pero no se puede añadir a la bolsa ni pedir.
+   - **Visible en la tienda** desmarcado: el producto desaparece de la tienda.
+   - No se borra nada.
 4. Cada presentación (Caja, Cofre, 30 ml…) es una fila. Para agregar otra presentación de un producto existente, crea un producto nuevo con **el mismo id**.
 
-Las fotos se suben directamente del navegador a S3 (PNG, JPG o WebP, máx. 8 MB). Cada guardado queda registrado con el nombre del operador y la fecha.
+Las fotos se reducen en el navegador a 1600 px en WebP antes de subirse, así una foto de 6 MB del celular queda en unos cientos de KB. Cada guardado queda en el **Historial de cambios**, al pie de la página: quién cambió qué precio, foto o estado, y cuándo. Ese historial se guarda 2 años.
+
+**Cambios en masa con Excel:**
+1. **⬇ Descargar Excel**: baja el catálogo actual. Trae listas desplegables y una hoja de instrucciones.
+2. Cámbialo en Excel: precios, `activo`, `agotado`, `nuevo`, nombres. Para agregar filas nuevas, escríbelas al final.
+3. **⬆ Cargar Excel**: muestra una vista previa con las filas nuevas, las que cambian (antes → después) y las que tienen errores, con su número de fila. No se guarda nada hasta **Aplicar**.
+
+Reglas de la carga:
+- **No se borra nada.** Las filas que quites del archivo quedan en el catálogo como estaban.
+- Cada fila se identifica por id + presentación + ml.
+- Si hay un error en cualquier fila, no se aplica nada.
+- Si otra persona guarda un cambio mientras revisas la vista previa, se te pide revisar de nuevo.
+- Se aceptan variantes de escritura como «Sí», «si» o «x», y «dama» se lee como «Dama».
+
+**Roles:**
+- **admin:** puede hacer todo.
+- **operador:** gestiona pedidos y ve el catálogo, pero no lo cambia; tampoco exporta pedidos ni borra datos de clientes.
+
+### Acceso y claves
+
+`ADMIN_OPERADORES` lleva una entrada por persona, separadas por comas, con el formato `usuario:clave:rol`. La clave va **cifrada**:
+
+```bash
+pnpm clave     # pide usuario, rol y clave (no se ve al escribir) e imprime la entrada lista para pegar
+```
+
+- Una clave en texto plano todavía funciona, pero `/admin/estado` la marca para que la cambies.
+- **Cambiar la clave de alguien cierra sus sesiones abiertas.** Cambiar `ADMIN_SESSION_SECRET` cierra las de todos.
+- Después de 5 intentos fallidos el usuario queda bloqueado 15 min; una misma IP queda bloqueada después de 20. El conteo se guarda en DynamoDB, así que vale para todas las instancias.
+- Las sesiones duran 12 h.
 
 ## Pedidos (`/admin/pedidos`)
 
@@ -31,7 +67,52 @@ Por confirmar → Confirmado → Enviado → Entregado
 Por confirmar → Sin respuesta (no contestó; se puede reactivar) | Cancelado
 ```
 
+La vista **Tablero** (por defecto) muestra una columna por estado: en computador se arrastra la tarjeta a otra columna; en celular o con teclado se usa «Mover a…» en la tarjeta. El cambio se ve al instante y se revierte si falla o si otro operador lo cambió antes. *Por confirmar* muestra el más antiguo arriba. Las columnas cerradas (Entregado, Sin respuesta, Cancelado) muestran 20 y luego «Mostrar más». Cancelar pide confirmación. La vista **Lista** conserva el filtro por estado.
+
 Los pedidos *Por confirmar* con más de 24 h se resaltan arriba de la lista. Cada cambio queda en el **historial** del pedido (estado, operador y hora), visible como línea de tiempo en el detalle.
+
+**Para que no se pierda ningún pedido:**
+- **Se actualiza solo:** cada 45 s con la pestaña visible y al volver a ella. Los pedidos que llegan con el panel abierto se marcan con **🔔 Recién llegado** hasta abrirlos, y la pestaña del navegador muestra cuántos van, p. ej. «(2) …».
+- **+ Nuevo pedido:** sirve para registrar pedidos que llegaron por WhatsApp, por llamada o por redes. Usa los precios del catálogo, recibe un número `VQ-…` y queda en *Por confirmar* como «registrado a mano», con el operador en el historial.
+- **Avisos por Telegram** (ver abajo): cada pedido de la tienda llega al celular apenas se guarda.
+- **`/admin/estado`:** revisa en vivo el acceso, AWS, el catálogo en S3, la tienda, la tabla de pedidos, los avisos y la conservación de datos. Muestra los valores tal cual, entre comillas, para detectar errores como una letra de más o de menos. Si algo falla, revisa esta página primero.
+
+**En el detalle de cada pedido:**
+- **Marcar como enviado** pide la transportadora y el número de guía. Esos datos van en el mensaje de WhatsApp al cliente y en la hoja de empaque.
+- **✎ Editar pedido** cambia productos, cantidades, entrega o pago mientras el pedido esté en *Por confirmar*, *Confirmado* o *Sin respuesta*. Usa los precios actuales del catálogo, y el seguimiento queda con el resumen del cambio, por ejemplo «Khamrah: 1 → 2 · Dirección: … → …». Si otro operador lo cambió mientras tanto, no se guarda y se avisa.
+- **Nota interna:** solo la ve el equipo, por ejemplo «llamar después de las 5». Queda en el seguimiento con el autor y la hora.
+- **🖨 Hoja de empaque:** una hoja con la dirección grande, el cobro contra entrega, la lista de productos con casillas para marcar y las firmas. Al imprimir sale solo la hoja.
+
+En el celular el panel abre en **Lista**. Se cargan los 300 pedidos más recientes, y el botón **Cargar pedidos anteriores** trae los demás.
+
+### Resumen (`/admin/resumen`)
+
+Muestra los últimos 7, 30 o 90 días comparados con el período anterior:
+- ventas confirmadas;
+- pedidos vendidos;
+- ticket promedio;
+- tiempo en confirmar (la mediana);
+- ventas por día;
+- qué pasa con los pedidos: % que termina en venta, sin respuesta y cancelados;
+- tienda web frente a pedidos registrados a mano;
+- productos más vendidos.
+
+Cuenta como **venta** un pedido confirmado, enviado o entregado. **⬇ Exportar pedidos (Excel)**, solo para el rol admin, baja los pedidos del período para la contabilidad. Ese archivo tiene datos personales: no lo compartas fuera del equipo.
+
+### Datos personales (Ley 1581)
+
+- **Conservación:** una tarea diaria de Vercel Schedules (`vercel.json` → `retencion-datos`, 3 a. m. de Bogotá) quita el nombre, el celular, la dirección y las notas de los pedidos entregados, cancelados o sin respuesta que tengan más de `RETENCION_DIAS`, 730 por defecto. Se conservan número, fechas, productos, totales, ciudad y departamento. Necesita `CRON_SECRET`, una cadena aleatoria de 16 o más caracteres, en Vercel (Production).
+- **Si un cliente pide borrar sus datos:** detalle del pedido → **Privacidad del cliente** → escribe BORRAR. Se borran sus datos de **todos** los pedidos con ese celular. No se puede deshacer.
+
+### Avisos de pedidos nuevos (Telegram)
+
+1. En Telegram, habla con **@BotFather** → `/newbot` → copia el token.
+2. Crea un grupo con los operadores, agrega el bot y escribe cualquier mensaje en el grupo.
+3. Abre `https://api.telegram.org/bot<TOKEN>/getUpdates` y copia `chat.id` (en grupos es negativo, p. ej. `-1001234567890`).
+4. Define `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` y `SITE_URL=https://<tu-dominio>` en `.env.local` y en Vercel; vuelve a desplegar.
+5. En `/admin/estado` → **Enviar aviso de prueba**.
+
+El aviso lleva el número, el nombre, la ciudad, los productos y el total, con un botón al panel. No lleva el celular ni la dirección: esos se ven en el panel, con sesión. Si Telegram falla, el pedido se guarda igual y el error queda en el log.
 
 **Pedidos simultáneos:**
 - Cada pedido es un ítem independiente escrito con `attribute_not_exists(id)`: muchos clientes a la vez no se bloquean ni se pisan (no hay contador ni stock compartido).
@@ -101,7 +182,7 @@ El hosting se identifica ante AWS con un token firmado y recibe credenciales tem
 - **Vercel** (ya conectado en `src/lib/s3.ts`: si existe `AWS_ROLE_ARN`, la app usa ese rol vía OIDC):
   1. En `../infra/terraform.tfvars` define `vercel_team_slug` (el slug de tu equipo en Vercel, el de la URL `vercel.com/<slug>`) y `vercel_project_name` (el nombre exacto del proyecto). Ejecuta `terraform apply`: crea el proveedor OIDC y el rol `vitalquimia-vercel`, que solo pueden usar los entornos *production* y *preview* de ese proyecto.
   2. En Vercel → proyecto → **Settings → Security → Secure backend access with OIDC federation**: actívalo con **Issuer Mode: Team**.
-  3. Agrega la variable `AWS_ROLE_ARN` con el valor de `terraform output vercel_role_arn` (en Production y Preview), además de `AWS_REGION`, `S3_BUCKET`, `S3_PUBLIC_URL`, `PEDIDOS_TABLE`, `ADMIN_OPERADORES` y `ADMIN_SESSION_SECRET`. **No** pongas `AWS_PROFILE` ni llaves de acceso.
+  3. Agrega la variable `AWS_ROLE_ARN` con el valor de `terraform output vercel_role_arn` (en Production y Preview), además de `AWS_REGION`, `S3_BUCKET`, `S3_PUBLIC_URL`, `PEDIDOS_TABLE`, `ADMIN_OPERADORES` y `ADMIN_SESSION_SECRET`. Opcionales: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `SITE_URL`, y en Production `CRON_SECRET` y `RETENCION_DIAS`. **No** pongas `AWS_PROFILE` ni llaves de acceso.
   4. Vuelve a desplegar. Si el rol no está bien configurado, la tienda sigue funcionando con el catálogo de respaldo y `/admin` muestra el error al guardar.
 - **AWS (Amplify, ECS, EC2, Lambda):** asigna el rol al servicio; el SDK lo toma solo, sin variables.
 - Solo si tu hosting no soporta nada de esto, usa llaves de acceso de un usuario IAM con la política mínima y rótalas cada 90 días.

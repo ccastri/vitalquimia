@@ -16,7 +16,7 @@ export default function LoginPage() {
 }
 
 async function LoginGate() {
-  if (await getOperator()) redirect("/admin");
+  if (await getOperator()) redirect("/admin/pedidos");
   const problem = configProblem();
   if (problem) {
     return (

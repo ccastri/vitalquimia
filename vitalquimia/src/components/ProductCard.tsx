@@ -38,6 +38,7 @@ export function ProductCard({
   const isGift = product.category === "Kit" || variant.presentation === "Cofre" || variant.presentation === "Bolso";
 
   const badges = [
+    variant.soldOut && { label: "Agotado", cls: "bg-white text-ink ring-1 ring-ink/20" },
     product.isNew && { label: "Nuevo", cls: "bg-ink text-shell" },
     featured.includes(product.slug) && { label: "Favorito", cls: "bg-terracotta text-white" },
     isGift && { label: product.category === "Kit" ? "Set de regalo" : "Para regalo", cls: "bg-white/85 text-ink" },
@@ -126,6 +127,13 @@ export function ProductCard({
           </div>
         ) : null}
 
+        {variant.soldOut ? (
+          <div className="mt-auto pt-4">
+            <p className="rounded-md bg-linen px-2 py-2.5 text-center text-[12px] font-semibold text-stone">
+              Agotado{multi ? " en esta presentación" : ""}
+            </p>
+          </div>
+        ) : (
         <div className="mt-auto grid grid-cols-2 gap-2 pt-4">
           <button
             type="button"
@@ -144,6 +152,7 @@ export function ProductCard({
             Al carrito
           </button>
         </div>
+        )}
       </div>
     </article>
   );

@@ -16,6 +16,8 @@ export type Variant = {
   price: number;
   /** Photo URL: a path under /public or a Google Drive link. */
   image?: string;
+  /** Visible pero sin existencias: no se puede añadir a la bolsa ni pedir. */
+  soldOut?: boolean;
 };
 
 export type Product = {

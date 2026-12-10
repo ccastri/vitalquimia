@@ -43,6 +43,18 @@ export type OrderLine = {
   total: number;
 };
 
+/** Estados en los que el pedido todavía se puede editar (productos, entrega, pago). */
+export const EDITABLE_STATES: readonly OrderState[] = ["nuevo", "confirmado", "sin_respuesta"];
+
+/** Transportadoras habituales en Colombia; "Otra" deja escribir el nombre en la guía. */
+export const CARRIERS = ["Servientrega", "Interrapidísimo", "Coordinadora", "Envía", "TCC", "Mensajero propio", "Otra"] as const;
+
+/** Datos del despacho, se piden al mover el pedido a "Enviado". */
+export type Shipment = { transportadora: string; guia: string };
+
+/** Nota interna u otra novedad del pedido que no es cambio de estado (solo la ve el equipo). */
+export type LogEntry = { tipo: "nota" | "edicion"; texto: string; por: string; en: string };
+
 /** Un cambio de estado: quién (operador, o "cliente" al crear el pedido) y cuándo. */
 export type StateEvent = { estado: OrderState; por: string; en: string };
 
@@ -56,10 +68,19 @@ export type Order = {
   subtotal: number;
   envioGratis: boolean;
   pago: string;
+  /** "web": checkout de la tienda. "manual": registrado por un operador (p. ej. llegó por WhatsApp). */
+  origen?: "web" | "manual";
   actualizado?: string;
   actualizadoPor?: string;
   /** Todos los cambios de estado, del más antiguo al más reciente (empieza con "nuevo"). */
   historial?: StateEvent[];
+  /** Notas internas y ediciones, del más antiguo al más reciente. */
+  bitacora?: LogEntry[];
+  envio?: Shipment;
+  /** Sube con cada cambio: una edición solo se guarda si nadie cambió el pedido mientras tanto. */
+  version?: number;
+  /** Fecha en que se borraron los datos personales (por plazo de conservación o a pedido del cliente). */
+  anonimizado?: string;
 };
 
 /** Celular colombiano: 10 dígitos que empiezan por 3 (se aceptan espacios, guiones y +57). */
@@ -78,3 +99,6 @@ export function deliveryErrors(d: Delivery): Partial<Record<keyof Delivery, stri
   if (d.direccion.trim().length < 5) next.direccion = "Escribe la dirección completa.";
   return next;
 }
+
+/** Estados en los que el pedido terminó: solo estos se anonimizan al vencer el plazo de conservación. */
+export const CLOSED_STATES: readonly OrderState[] = ["entregado", "cancelado", "sin_respuesta"];

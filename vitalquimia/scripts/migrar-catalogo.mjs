@@ -140,12 +140,14 @@ for (const row of rows) {
   try {
     if (extra && (!row.foto || args["reemplazar-fotos"])) {
       const ext = path.extname(extra).toLowerCase();
-      row.foto = await upload(extra, `productos/${row.id}/${slugify(path.basename(extra, ext))}${ext}`);
+      row.foto = await upload(extra, `productos/${slugify(row.id).slice(0, 60)}/${slugify(path.basename(extra, ext)).slice(0, 40)}${ext}`);
       usedExtra.add(extra);
       stats.carpeta++;
     } else if (row.foto.startsWith("/products/")) {
       const file = path.join(ROOT, "public", row.foto);
-      row.foto = await upload(file, `productos/${row.id}/${path.basename(file)}`);
+      // El nombre original puede traer espacios o tildes: se sanea para que la URL no se rompa.
+      const ext = path.extname(file).toLowerCase();
+      row.foto = await upload(file, `productos/${slugify(row.id).slice(0, 60)}/${slugify(path.basename(file, ext)).slice(0, 40)}${ext}`);
       stats.proyecto++;
     } else if (!row.foto) {
       stats.sinFoto.push(row.nombre);

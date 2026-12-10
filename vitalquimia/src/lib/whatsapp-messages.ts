@@ -52,7 +52,13 @@ export function orderMessage(o: OrderSummary) {
 
 /** Mensaje que el operador envía al cliente según el estado del pedido. */
 export function customerMessage(
-  o: { id: string; subtotal: number; envioGratis: boolean; cliente: { nombre: string; direccion: string; ciudad: string } },
+  o: {
+    id: string;
+    subtotal: number;
+    envioGratis: boolean;
+    cliente: { nombre: string; direccion: string; ciudad: string };
+    envio?: { transportadora: string; guia: string };
+  },
   lines: MessageLine[],
   estado: OrderState,
 ) {
@@ -74,7 +80,16 @@ export function customerMessage(
     case "confirmado":
       return `${hello}. Tu pedido N.º ${o.id} está confirmado y lo estamos preparando. Te avisamos cuando salga.`;
     case "enviado":
-      return `${hello}. Tu pedido N.º ${o.id} ya va en camino a ${o.cliente.ciudad}.`;
+      return [
+        `${hello}. Tu pedido N.º ${o.id} ya va en camino a ${o.cliente.ciudad}.`,
+        o.envio
+          ? o.envio.transportadora === "Mensajero propio"
+            ? "Lo lleva nuestro mensajero; te avisamos antes de llegar."
+            : `Transportadora: ${o.envio.transportadora}${o.envio.guia ? ` · Guía: ${o.envio.guia}` : ""}`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
     case "entregado":
       return `${hello}. ¡Gracias por tu compra! Esperamos que disfrutes tu pedido N.º ${o.id}.`;
     case "cancelado":

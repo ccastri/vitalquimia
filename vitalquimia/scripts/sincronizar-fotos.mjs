@@ -158,7 +158,8 @@ for (const [row, file] of assigned) {
       .webp({ quality: 86 })
       .toBuffer();
     const hash = createHash("sha256").update(webp).digest("hex").slice(0, 10);
-    const key = `productos/${row.id}/${slugify(row.presentacion || "unico")}-${hash}.webp`;
+    // Ruta corta y solo con [a-z0-9-] para que la URL nunca se rompa.
+    const key = `productos/${slugify(row.id).slice(0, 60)}/${slugify(row.presentacion || "unico").slice(0, 20)}-${hash}.webp`;
     if (!args.prueba && !(await exists(key))) {
       await s3.send(
         new PutObjectCommand({

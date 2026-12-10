@@ -17,6 +17,7 @@ Para S3 usa las variables de .env.local (S3_BUCKET, S3_PUBLIC_URL, AWS_REGION, A
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import io
 import json
@@ -286,8 +287,11 @@ def upload(cat: Catalog, only: set[str]) -> None:
     new_url: dict[str, str] = {}
     for item in items:
         product = item.product_ids[0] if item.product_ids else "sin-id"
+        # Nombre corto y solo [a-z0-9-] (el de la foto puede ser largo o tener espacios):
+        # así la URL no se rompe. El hash evita choques entre fotos del mismo producto.
+        short = hashlib.sha256(item.name.encode()).hexdigest()[:8]
         new_url[item.source] = cat.upload(OUT / f"{item.name}.webp",
-                                          f"productos/{slugify(product)}/hd-{item.name}.webp")
+                                          f"productos/{slugify(product)[:60]}/hd-{slugify(item.name)[:30]}-{short}.webp")
 
     for attempt in range(3):
         data, etag = cat.read()

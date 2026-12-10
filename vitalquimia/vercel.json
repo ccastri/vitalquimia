@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "retencion-datos": {
+      "schedule": "0 3 * * *",
+      "timezone": "America/Bogota",
+      "path": "/api/cron/retencion",
+      "requestMethod": "GET"
+    }
+  }
+}

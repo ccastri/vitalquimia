@@ -29,10 +29,23 @@ export function AddToCartButton({
   const products = useCatalog();
   const [added, setAdded] = useState(false);
 
+  const product = findProduct(products, slug);
+  const v = product?.variants.find((x) => x.id === variantId);
+
+  if (v?.soldOut) {
+    return (
+      <span
+        className={`inline-flex items-center justify-center rounded-md bg-linen px-4 text-[12px] font-semibold text-stone ${
+          variant === "quick" ? "h-11" : variant === "card" ? "h-11 w-full" : "h-13 px-8"
+        } ${className}`}
+      >
+        Agotado
+      </span>
+    );
+  }
+
   const onAdd = () => {
     add(slug, variantId);
-    const product = findProduct(products, slug);
-    const v = product?.variants.find((x) => x.id === variantId);
     if (product && v) track("add_to_cart", { value: v.price, items: [toItem(product, v)] });
     setAdded(true);
     setTimeout(() => setAdded(false), 1600);

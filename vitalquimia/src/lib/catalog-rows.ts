@@ -15,6 +15,8 @@ export const COLUMNS = [
   "foto",
   "nuevo",
   "activo",
+  // SI: se sigue viendo en la tienda pero no se puede comprar (sin existencias).
+  "agotado",
 ] as const;
 
 export type Column = (typeof COLUMNS)[number];
@@ -62,6 +64,7 @@ export const emptyRow = (): CatalogRow => ({
   foto: "",
   nuevo: "NO",
   activo: "SI",
+  agotado: "NO",
 });
 
 /** Rows as a header + values table, the input format of `rowsToProducts`. */

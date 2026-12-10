@@ -35,6 +35,7 @@ export function ProductShowcase({ product, description }: { product: Product; de
   }, [product]);
 
   const buy = () => {
+    if (variant.soldOut) return;
     add(product.slug, variant.id, qty);
     track("add_to_cart", { value: variant.price * qty, items: [toItem(product, variant, qty)] });
   };
@@ -205,9 +206,10 @@ export function ProductShowcase({ product, description }: { product: Product; de
             <button
               type="button"
               onClick={buy}
-              className="h-12 flex-1 rounded-md bg-ink text-sm font-semibold text-shell transition hover:bg-[#52463f] active:scale-[0.99]"
+              disabled={variant.soldOut}
+              className="h-12 flex-1 rounded-md bg-ink text-sm font-semibold text-shell transition hover:bg-[#52463f] active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-linen disabled:text-stone"
             >
-              Añadir a la bolsa · {formatPrice(variant.price * qty)}
+              {variant.soldOut ? "Agotado · pregúntanos cuándo llega" : `Añadir a la bolsa · ${formatPrice(variant.price * qty)}`}
             </button>
           </div>
           <a
@@ -261,8 +263,13 @@ export function ProductShowcase({ product, description }: { product: Product; de
           >
             <WhatsAppIcon className="h-5 w-5" />
           </a>
-          <button type="button" onClick={buy} className="h-11 shrink-0 rounded-md bg-ink px-5 text-sm font-semibold text-shell">
-            Añadir a la bolsa
+          <button
+            type="button"
+            onClick={buy}
+            disabled={variant.soldOut}
+            className="h-11 shrink-0 rounded-md bg-ink px-5 text-sm font-semibold text-shell disabled:bg-linen disabled:text-stone"
+          >
+            {variant.soldOut ? "Agotado" : "Añadir a la bolsa"}
           </button>
         </div>
       </div>

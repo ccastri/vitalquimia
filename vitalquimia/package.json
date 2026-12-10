@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "clave": "node scripts/clave.mjs",
     "migrar": "node --env-file-if-exists=.env.local scripts/migrar-catalogo.mjs",
     "fotos:instalar": "bash scripts/fotos/instalar.sh",
     "fotos:mejorar": ".herramientas/venv/bin/python scripts/fotos/mejorar_fotos.py",
@@ -19,6 +20,7 @@
     "@aws-sdk/lib-dynamodb": "^3.1187.0",
     "@aws-sdk/s3-presigned-post": "^3.1173.0",
     "@vercel/functions": "^3.12.2",
+    "exceljs": "^4.4.0",
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -31,7 +33,6 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
-    "exceljs": "^4.4.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   },

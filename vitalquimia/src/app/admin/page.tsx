@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { Suspense } from "react";
-import { requireOperator } from "@/lib/admin-session";
+import { requireOperatorInfo } from "@/lib/admin-session";
+import { listCatalogChanges } from "@/lib/catalog-log";
+import { ordersEnabled } from "@/lib/orders";
 import { readCatalog, s3Enabled } from "@/lib/s3";
-import { logout } from "./actions";
+import { AdminHeader } from "./AdminHeader";
 import { CatalogEditor } from "./CatalogEditor";
 
 export default function AdminPage() {
@@ -14,7 +15,7 @@ export default function AdminPage() {
 }
 
 async function AdminCatalog() {
-  const operator = await requireOperator();
+  const { name: operator, role } = await requireOperatorInfo();
 
   let body: React.ReactNode;
   if (!s3Enabled()) {
@@ -33,7 +34,7 @@ async function AdminCatalog() {
         <code>aws sso login</code>); en Vercel, el rol <code>AWS_ROLE_ARN</code> o los permisos del bucket.
       </Notice>
     ) : catalog ? (
-      <CatalogEditor initialRows={catalog.data.rows} />
+      <CatalogEditor initialRows={catalog.data.rows} canEdit={role === "admin"} />
     ) : (
       <Notice>
         El catálogo todavía no está en S3. Ejecuta <code>pnpm migrar</code> para cargar el Excel y las fotos.
@@ -43,25 +44,65 @@ async function AdminCatalog() {
 
   return (
     <>
-      <div className="soft-panel flex flex-wrap items-end justify-between gap-4 rounded-[2rem] px-5 py-7 sm:px-8">
-        <div>
-          <p className="eyebrow text-bronze-deep">Panel de operadores</p>
-          <h1 className="mt-3 font-display text-3xl tracking-[0.06em] text-oak sm:text-4xl">CATÁLOGO</h1>
-        </div>
-        <form action={logout} className="flex items-center gap-3 text-sm text-stone">
-          <Link href="/admin/pedidos" className="cta-secondary h-10">
-            Pedidos
-          </Link>
-          <span>
-            Sesión: <strong className="text-oak">{operator}</strong>
-          </span>
-          <button type="submit" className="cta-secondary h-10">
-            Salir
-          </button>
-        </form>
-      </div>
+      <AdminHeader title="CATÁLOGO" current="/admin" operator={operator} />
+      {role !== "admin" && (
+        <p className="mt-6 rounded-xl bg-peach px-5 py-3 text-sm text-ink">
+          <strong>Solo lectura.</strong> Tu usuario es de rol operador: puedes ver el catálogo, pero los cambios de precios,
+          fotos y productos los hace un administrador.
+        </p>
+      )}
       <div className="mt-8">{body}</div>
+      {ordersEnabled() && (
+        <Suspense fallback={null}>
+          <ChangeLog />
+        </Suspense>
+      )}
     </>
+  );
+}
+
+/** Últimos cambios del catálogo: quién cambió qué precio, foto o estado, y cuándo. */
+async function ChangeLog() {
+  let changes: Awaited<ReturnType<typeof listCatalogChanges>> = [];
+  try {
+    changes = await listCatalogChanges(30);
+  } catch (error) {
+    console.error("[catalogo] No se pudo leer el historial:", error);
+    return null;
+  }
+  const fmt = new Intl.DateTimeFormat("es-CO", { timeZone: "America/Bogota", dateStyle: "medium", timeStyle: "short" });
+  return (
+    <section className="mt-12">
+      <h2 className="t-section">Historial de cambios</h2>
+      <p className="t-note mt-1">Los 30 más recientes. Se guardan 2 años.</p>
+      {changes.length ? (
+        <ol className="mt-4 divide-y divide-ink/[0.06] rounded-xl border border-ink/[0.06] bg-white px-5 shadow-[0_6px_20px_rgba(58,50,45,0.05)]">
+          {changes.map((c, i) => (
+            <li key={`${c.creado}-${i}`} className="py-3 text-sm">
+              <p>
+                <strong className="t-name">{c.titulo}</strong>
+                <span className="t-note">
+                  {" "}
+                  · {fmt.format(new Date(c.creado))} · por {c.por}
+                </span>
+              </p>
+              <details className="t-note mt-0.5" open={c.detalle.length <= 3}>
+                <summary className="cursor-pointer">{c.detalle.length === 1 ? c.detalle[0] : `${c.detalle.length} cambios`}</summary>
+                {c.detalle.length > 1 && (
+                  <ul className="mt-1 space-y-0.5">
+                    {c.detalle.map((d, j) => (
+                      <li key={j}>{d}</li>
+                    ))}
+                  </ul>
+                )}
+              </details>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p className="t-note mt-4">Todavía no hay cambios registrados. Desde ahora, cada guardado queda aquí.</p>
+      )}
+    </section>
   );
 }
 

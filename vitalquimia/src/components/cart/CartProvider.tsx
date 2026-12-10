@@ -87,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     const lines = raw.flatMap((line) => {
       const product = findProduct(products, line.slug);
       const variant = product?.variants.find((v) => v.id === line.variantId);
-      if (!product || !variant) return [];
+      if (!product || !variant || variant.soldOut) return []; // agotado o retirado: no entra al pedido
       const unitPrice = retailPrice(variant);
       return [{ ...line, product, variant, unitPrice, total: unitPrice * line.qty }];
     });
