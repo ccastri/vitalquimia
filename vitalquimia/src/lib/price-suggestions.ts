@@ -6,6 +6,23 @@ import ExcelJS from "exceljs";
 import { rowKey, type CatalogRow, type PriceSuggestion } from "./catalog-rows";
 
 export type ListItem = { fila: number; nombre: string; precio: number };
+/** Filas con un precio que no parece de pesos (p. ej. «$168,90» en vez de «$168.900»): no se sugieren. */
+export type Doubtful = { fila: number; nombre: string; valor: string };
+
+/** Precio mínimo creíble: por debajo, casi siempre es un precio escrito en miles («168,9»). */
+const MIN_PRICE = 10_000;
+
+/**
+ * «142900», «$142.900», «142,900» → 142900. «168,90» o «168.9» son decimales (no miles) y se leen
+ * como 168,9: así quedan bajo el mínimo y se marcan para corregir, en vez de leerse como $1.689.
+ */
+function parsePrice(raw: string): number {
+  const t = raw.replace(/[$\s]/g, "").replace(/^COP/i, "");
+  if (/^\d+$/.test(t)) return Number(t);
+  if (/^\d{1,3}([.,]\d{3})+$/.test(t)) return Number(t.replace(/[.,]/g, ""));
+  if (/^\d+[.,]\d{1,2}$/.test(t)) return Number(t.replace(",", "."));
+  return NaN;
+}
 
 const cellText = (c: ExcelJS.Cell) => {
   const v = c.value as unknown;
@@ -26,7 +43,7 @@ const PLAIN_PRICE = /^precio( de venta)?$/i;
  * Lee todas las hojas y toma las filas con nombre y precio. Acepta precios como número o como texto
  * («$142.900», «142,900»). Las filas de título, totales o secciones se ignoran solas.
  */
-export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: ListItem[] } | { error: string }> {
+export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: ListItem[]; dudosos: Doubtful[] } | { error: string }> {
   const wb = new ExcelJS.Workbook();
   try {
     await wb.xlsx.load(data);
@@ -34,6 +51,7 @@ export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: Li
     return { error: "No se pudo leer el archivo. Guárdalo como Excel (.xlsx) y vuelve a subirlo." };
   }
   const items: ListItem[] = [];
+  const dudosos: Doubtful[] = [];
   wb.eachSheet((ws) => {
     let cols: { name: number; price: number } | null = null;
     ws.eachRow((row, n) => {
@@ -47,14 +65,17 @@ export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: Li
         return;
       }
       const nombre = (cells[cols.name] ?? "").replace(/\s+/g, " ").trim();
-      const precio = Number((cells[cols.price] ?? "").replace(/\.0+$/, "").replace(/[^\d]/g, ""));
-      if (nombre && precio >= 1000 && !/^(promedio|total)/i.test(nombre)) items.push({ fila: n, nombre: nombre.slice(0, 160), precio });
+      const valor = cells[cols.price] ?? "";
+      const precio = parsePrice(valor);
+      if (!nombre || /^(promedio|total)/i.test(nombre) || !(precio > 0)) return;
+      if (precio < MIN_PRICE) dudosos.push({ fila: n, nombre: nombre.slice(0, 160), valor });
+      else items.push({ fila: n, nombre: nombre.slice(0, 160), precio: Math.round(precio) });
     });
   });
   if (!items.length) {
     return { error: "No encontré filas con nombre y precio. La primera fila debe tener una columna «Perfume» (o «Nombre») y otra «precio»." };
   }
-  return { items };
+  return { items, dudosos };
 }
 
 // ---------------------------------------------------------------- cruce de nombres

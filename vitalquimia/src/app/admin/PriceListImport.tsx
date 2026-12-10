@@ -105,6 +105,24 @@ export function PriceListImport({ onClose, onLoaded }: { onClose: () => void; on
                 </li>
               ))}
             </ul>
+            {result.dudosos.length > 0 && (
+              <section role="alert" className="rounded-xl bg-red-50 px-5 py-4 ring-1 ring-red-200">
+                <h3 className="text-sm font-semibold text-red-700">
+                  ⚠ {result.dudosos.length} precios no parecen en pesos y no se tomaron
+                </h3>
+                <p className="mt-1 text-xs text-red-700">
+                  Parecen escritos en miles con decimales (p. ej. «$168,90» en vez de «$168.900»). Corrígelos en el Excel y vuelve a cargar
+                  la lista.
+                </p>
+                <ul className="mt-2 max-h-48 space-y-0.5 overflow-y-auto text-xs text-red-700">
+                  {result.dudosos.map((d) => (
+                    <li key={d.fila}>
+                      Fila {d.fila} · {d.nombre}: «{d.valor}»
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {result.sinSugerencia.length > 0 && (
               <section className="rounded-xl border border-ink/[0.06] bg-white px-5 py-4">
                 <h3 className="t-section text-[0.8rem] sm:text-[0.8rem]">⚠ No aparecen en la lista: su precio queda igual</h3>

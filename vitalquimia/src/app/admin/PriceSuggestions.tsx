@@ -44,7 +44,18 @@ export function PriceSuggestions({ items }: { items: SuggestionItem[] }) {
 
   const decide = (keys: string[], what: "aprobar" | "descartar") => {
     if (!keys.length) return;
-    if (what === "aprobar" && keys.length > 1 && !confirm(`¿Aprobar ${keys.length} precios? Cambian en la tienda de inmediato.`)) return;
+    if (what === "aprobar") {
+      // Un precio bajo el costo casi siempre es un error de la lista (p. ej. «$168,90» en vez de «$168.900»).
+      const below = items.filter((i) => keys.includes(i.key) && i.costo > 0 && i.sugerido < i.costo);
+      if (
+        below.length &&
+        !confirm(
+          `⚠ ${below.length} de estos precios quedan por debajo del costo (p. ej. ${below[0].label}: ${formatPrice(below[0].sugerido)}, costo ${formatPrice(below[0].costo)}).\n\nSuele ser un error en la lista. ¿Aprobar de todas formas?`,
+        )
+      )
+        return;
+      if (!below.length && keys.length > 1 && !confirm(`¿Aprobar ${keys.length} precios? Cambian en la tienda de inmediato.`)) return;
+    }
     start(async () => {
       const res = await (what === "aprobar" ? approveSuggestions(keys) : discardSuggestions(keys)).catch(() => ({
         ok: false as const,

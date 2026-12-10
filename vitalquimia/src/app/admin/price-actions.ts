@@ -10,7 +10,7 @@ import { CatalogConflictError, readCatalog, s3Enabled, writeCatalog } from "@/li
 import { formatPrice } from "@/lib/site";
 
 export type SuggestionsLoaded =
-  | { ok: true; sugeridas: number; iguales: number; sinSugerencia: string[]; noEnCatalogo: number }
+  | { ok: true; sugeridas: number; iguales: number; sinSugerencia: string[]; noEnCatalogo: number; dudosos: { fila: number; nombre: string; valor: string }[] }
   | { ok: false; error: string };
 
 export type SuggestionsDecided = { ok: true; hechas: number } | { ok: false; error: string };
@@ -86,7 +86,7 @@ export async function loadSuggestions(form: FormData): Promise<SuggestionsLoaded
   await logCatalogChange(op.name, `Precios sugeridos cargados desde ${archivo}`, [
     `${out.result.sugeridas} por revisar · ${out.result.iguales} ya tenían ese precio · ${out.result.sinSugerencia.length} sin sugerencia`,
   ]);
-  return { ok: true, ...out.result };
+  return { ok: true, ...out.result, dudosos: read.dudosos };
 }
 
 /** Aprueba sugerencias: el precio sugerido pasa a ser el precio de la tienda. Queda en el historial. */
