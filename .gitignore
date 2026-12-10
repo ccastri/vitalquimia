@@ -6,6 +6,11 @@
 
 # Photo folders downloaded from Drive (the store's photos live in S3 / CloudFront)
 /inventario_perfumes/
+
+# Logo, prices and inventory folders: business files, never in the repo
+/marca/
+/precios/
+/inventario*/
 *.png
 *.jpg
 *.jpeg
@@ -18,6 +23,11 @@
 *.pdf
 *.xlsx
 *.xls
+*.xlsm
+*.xlsb
+*.xltx
+*.ods
+*.numbers
 *.csv
 *.zip
 # Office lock files

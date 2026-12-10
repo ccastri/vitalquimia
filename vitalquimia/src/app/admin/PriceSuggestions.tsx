@@ -79,8 +79,6 @@ export function PriceSuggestions({ items }: { items: SuggestionItem[] }) {
       return n;
     });
 
-  // Sin pendientes no se muestra nada, salvo el aviso de la última aprobación.
-  if (!items.length && !flash) return null;
 
   return (
     <section id="precios-sugeridos" className="mb-10 scroll-mt-6 rounded-2xl border border-ink/[0.06] bg-white px-5 py-5 shadow-[0_6px_20px_rgba(58,50,45,0.05)] sm:px-6">
@@ -103,6 +101,12 @@ export function PriceSuggestions({ items }: { items: SuggestionItem[] }) {
         >
           {flash.ok ? "" : "⚠ "}
           {flash.text}
+        </p>
+      )}
+
+      {items.length === 0 && (
+        <p className="t-note mt-4">
+          ✓ No hay precios por revisar. Los aprobados ya están en la tienda; el detalle queda en el «Historial de cambios» al pie de la página.
         </p>
       )}
 

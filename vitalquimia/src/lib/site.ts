@@ -12,6 +12,8 @@ export const site = {
   instagram: "", // usuario sin @, p. ej. "vitalquimia"
   tiktok: "",
   facebook: "", // URL completa de la página
+  // Píxel de Meta (no es secreto: es público en el HTML). NEXT_PUBLIC_META_PIXEL_ID lo reemplaza.
+  metaPixelId: "2291295588104929",
 };
 
 const formatter = new Intl.NumberFormat(site.locale, {

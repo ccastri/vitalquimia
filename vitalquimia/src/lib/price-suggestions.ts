@@ -52,6 +52,9 @@ export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: Li
   }
   const items: ListItem[] = [];
   const dudosos: Doubtful[] = [];
+  // El archivo de «Descargar Excel» trae los precios ACTUALES de la tienda (o de cuando se bajó):
+  // cargado como lista de precios sugeriría volver a precios viejos. Se rechaza.
+  let catalogExport = Boolean(wb.getWorksheet("Instrucciones"));
   wb.eachSheet((ws) => {
     let cols: { name: number; price: number } | null = null;
     ws.eachRow((row, n) => {
@@ -62,6 +65,8 @@ export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: Li
         let price = cells.findIndex((h) => h && SUGGESTED_PRICE.test(h));
         if (price < 0) price = cells.findIndex((h) => h && PLAIN_PRICE.test(h));
         if (name > 0 && price > 0) cols = { name, price };
+        const lower = cells.map((h) => (h ?? "").toLowerCase());
+        if (["id", "costo", "activo"].every((h) => lower.includes(h))) catalogExport = true;
         return;
       }
       const nombre = (cells[cols.name] ?? "").replace(/\s+/g, " ").trim();
@@ -72,6 +77,12 @@ export async function readSuggestionFile(data: ArrayBuffer): Promise<{ items: Li
       else items.push({ fila: n, nombre: nombre.slice(0, 160), precio: Math.round(precio) });
     });
   });
+  if (catalogExport) {
+    return {
+      error:
+        "Este es el Excel del catálogo completo (el de «Descargar Excel»), no una lista de precios. Súbelo en «Cargar Excel → Catálogo completo».",
+    };
+  }
   if (!items.length) {
     return { error: "No encontré filas con nombre y precio. La primera fila debe tener una columna «Perfume» (o «Nombre») y otra «precio»." };
   }
