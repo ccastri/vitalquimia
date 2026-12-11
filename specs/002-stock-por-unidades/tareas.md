@@ -1,0 +1,25 @@
+# Tareas · 002 Stock por unidades
+
+- [x] **T1** Pruebas con vitest (`pnpm test`) y configuración
+  - Verificación: `pnpm test` corre y pasa.
+- [x] **T2** Identidad única de SKU: `variantIdentity()` y `rowSku()`; `rowsToProducts` la usa (CA-1, CA-9)
+  - Verificación: prueba «rowSku coincide con rowsToProducts».
+- [x] **T3** Lógica pura en `stock-shared.ts`: transiciones, diferencias, niveles, conteo (CA-2, CA-5, CA-6, CA-7, CA-11, CA-14)
+  - Verificación: pruebas por CA en `stock-shared.test.ts`.
+- [x] **T4** `stock.ts`: leer, entrada, ajuste, sin control, movimientos (CA-10, CA-12)
+  - Verificación: `tsc`; revisión de condiciones.
+- [x] **T5** Transacciones en `setOrderState` y `updateOrderData`; resultado `sin_stock` (CA-2…CA-7)
+  - Verificación: `tsc`; revisión de condiciones contra el plan.
+- [x] **T6** Validación en el checkout, pedido manual y edición (CA-8)
+  - Verificación: revisión de `buildOrderData`; mensaje «Solo quedan N».
+- [x] **T7** Agotado derivado en la tienda y cantidad en Meta; refresco al cruzar cero (CA-8, CA-9)
+  - Verificación: `applyStock` con prueba; `tsc`.
+- [x] **T8** Acciones del panel: movimientos, refresco, Meta y aviso por Telegram después de confirmar/editar (CA-9, CA-12, CA-13)
+- [x] **T9** Página `/admin/inventario`: tabla, filtros, entradas, ajustes, sin control, SKU huérfanos, movimientos (CA-10, CA-12, CA-14)
+  - Verificación: la página carga en local; roles revisados.
+- [x] **T10** Conteo con Excel: plantilla y carga con vista previa (CA-11)
+  - Verificación: plantilla descargada y leída por `parseCountSheet`.
+- [x] **T11** Documentación: README (Inventario), métricas, glosario, `.env.example` (`STOCK_BAJO`)
+- [x] **T12** Verificación de la spec y definición de hecho
+- [x] **T13a** Prueba real de CA-2…CA-7, CA-10, CA-12 contra DynamoDB (11/11) y limpieza de los datos de prueba
+- [ ] **T13b** Con el dueño: commit, despliegue y primer conteo con la plantilla

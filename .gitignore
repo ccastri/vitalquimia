@@ -36,3 +36,7 @@
 # Secrets
 .env*
 !.env.example
+
+# Claude Code: personal settings stay local (shared skills and agents in .claude/ are committed)
+.claude/settings.local.json
+vitalquimia/.claude/settings.local.json
