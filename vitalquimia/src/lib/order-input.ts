@@ -5,6 +5,8 @@ import { getCatalog } from "./catalog";
 import { deliveryErrors, normalizePhone, type Delivery, type Order, type OrderLine } from "./orders-shared";
 import { findProduct, retailPrice } from "./products";
 import { paymentMethods, site } from "./site";
+import { getStock, stockEnabled } from "./stock";
+import { skuOf, type StockUnit } from "./stock-shared";
 
 export type OrderInput = {
   cliente: Delivery;
@@ -21,6 +23,8 @@ export async function buildOrderData(
   input: OrderInput,
   /** Al editar: productos que el pedido ya tenía; se pueden conservar aunque ahora estén agotados. */
   keep: Pick<OrderLine, "slug" | "varianteId">[] = [],
+  /** Al editar un pedido confirmado: unidades que ya descontó (cuentan como disponibles para él). */
+  held: StockUnit[] = [],
 ): Promise<OrderData | { error: string }> {
   const c = input?.cliente;
   const cliente: Delivery = {
@@ -67,6 +71,31 @@ export async function buildOrderData(
     });
   }
   if (!items.length) return { error: "El pedido no tiene productos." };
+
+  // Stock (spec 002, CA-8): no se puede pedir más de lo que hay en los SKU controlados. Si la lectura falla,
+  // el pedido sigue (al confirmar se vuelve a comprobar dentro de la transacción).
+  if (stockEnabled()) {
+    let stock = new Map<string, number>();
+    try {
+      stock = await getStock(items.map((i) => skuOf(i.slug, i.varianteId)));
+    } catch (error) {
+      console.error("[stock] No se pudo leer el stock al validar el pedido:", error);
+    }
+    const mine = new Map(held.map((h) => [h.sku, h.cantidad]));
+    for (const i of items) {
+      const sku = skuOf(i.slug, i.varianteId);
+      const n = stock.get(sku);
+      if (n === undefined) continue;
+      const available = Math.max(0, n) + (mine.get(sku) ?? 0);
+      if (i.cantidad > available) {
+        return {
+          error: available
+            ? `Solo quedan ${available} de ${i.nombre} (${i.variante}).`
+            : `${i.nombre} (${i.variante}) está agotado.`,
+        };
+      }
+    }
+  }
 
   const subtotal = items.reduce((n, i) => n + i.total, 0);
   return { cliente, items, subtotal, envioGratis: subtotal >= site.freeShippingFrom, pago: pay.id };

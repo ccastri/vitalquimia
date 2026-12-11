@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { syncMetaCatalogLater } from "@/lib/meta-catalog";
 import { requireOperatorInfo } from "@/lib/admin-session";
 import { logCatalogChange } from "@/lib/catalog-log";
 import { MAX_IMPORT_BYTES, excelToRows, planImport, type ImportPlan } from "@/lib/catalog-excel";
@@ -62,6 +63,7 @@ export async function applyCatalogImport(form: FormData): Promise<ImportApplied>
     throw error;
   }
   updateTag("catalog");
+  syncMetaCatalogLater();
   await logCatalogChange(op, `Carga desde Excel: ${plan.nuevas.length} nuevas, ${plan.cambios.length} con cambios`, [
     ...plan.nuevas.map((n) => `+ ${n.label}`),
     ...plan.cambios.map((c) => `${c.label} — ${c.detalle.join("; ")}`),

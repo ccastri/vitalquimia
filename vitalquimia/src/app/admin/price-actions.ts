@@ -1,6 +1,7 @@
 "use server";
 
 import { updateTag } from "next/cache";
+import { syncMetaCatalogLater } from "@/lib/meta-catalog";
 import { requireOperatorInfo } from "@/lib/admin-session";
 import { logCatalogChange, rowLabel } from "@/lib/catalog-log";
 import { MAX_IMPORT_BYTES } from "@/lib/catalog-excel";
@@ -126,7 +127,10 @@ async function decide(keys: string[], what: "aprobar" | "descartar"): Promise<Su
     return { data: next, result: detalle };
   });
   if ("error" in out) return { ok: false, error: out.error };
-  if (what === "aprobar") updateTag("catalog");
+  if (what === "aprobar") {
+    updateTag("catalog");
+    syncMetaCatalogLater();
+  }
   await logCatalogChange(
     op.name,
     what === "aprobar" ? `Precios sugeridos aprobados: ${out.result.length}` : `Precios sugeridos descartados: ${out.result.length}`,

@@ -77,7 +77,7 @@ export function Lockup({ className = "", dark = false }: { className?: string; d
       <span className={`text-[1.15rem] font-extrabold uppercase leading-none tracking-[0.1em] ${dark ? "text-shell" : "text-ink"}`}>
         Vitalquimia
       </span>
-      <span className={`t-kicker mt-1.5 text-[8.5px] leading-none tracking-[0.36em] ${dark ? "text-shell/55" : ""}`}>Perfumería árabe</span>
+      <span className={`t-kicker mt-1.5 text-[8.5px] leading-none tracking-[0.36em] ${dark ? "text-shell/55" : ""}`}>Perfumería</span>
     </span>
   );
 }

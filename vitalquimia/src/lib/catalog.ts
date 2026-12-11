@@ -5,15 +5,28 @@
 //   3. The built-in catalog.json.
 // Saving in /admin calls updateTag("catalog"), so changes show up right away.
 import { cacheLife, cacheTag } from "next/cache";
-import { COLUMNS, rowsToTable, slugify } from "./catalog-rows";
+import { COLUMNS, isKitType, rowsToTable, slugify, toNumber, variantIdentity } from "./catalog-rows";
 import { fallbackProducts, withBottle, type Category, type Gender, type Product, type ProductData } from "./products";
 import { readCatalog, s3Enabled } from "./s3";
+import { applyStock, listStock, stockEnabled } from "./stock";
 
 export async function getCatalog(): Promise<Product[]> {
   "use cache";
   cacheLife({ stale: 60, revalidate: 300, expire: 3600 });
   cacheTag("catalog");
+  const products = await loadProducts();
+  // Stock (spec 002): una presentación controlada con 0 unidades se muestra agotada. Si no se puede leer,
+  // la tienda sigue como antes del stock (al pedir y al confirmar se vuelve a comprobar).
+  if (!stockEnabled()) return products;
+  try {
+    return applyStock(products, await listStock());
+  } catch (error) {
+    console.error("[catalog] Could not read stock:", error);
+    return products;
+  }
+}
 
+async function loadProducts(): Promise<Product[]> {
   if (s3Enabled()) {
     try {
       const stored = await readCatalog();
@@ -74,11 +87,6 @@ export function parseCsv(text: string): string[][] {
 
 const yes = (s: string) => /^(si|sí|yes|x|1|true)$/i.test(s.trim());
 
-/** "$55.000", "55,000", "55000" or "55000.0" (Excel/Sheets decimal) → 55000 */
-const toNumber = (s: string) => {
-  const digits = s.replace(/\.0+$/, "").replace(/[^\d]/g, "");
-  return digits ? Number(digits) : NaN;
-};
 
 function asGender(s: string): Gender {
   const v = s.trim().toLowerCase();
@@ -88,7 +96,7 @@ function asGender(s: string): Gender {
 }
 
 function asCategory(s: string): Category {
-  return /^(kit|set)/i.test(s.trim()) ? "Kit" : "Perfume";
+  return isKitType(s) ? "Kit" : "Perfume";
 }
 
 /** Turns a Google Drive share link into a direct image URL; other URLs pass through. */
@@ -115,12 +123,14 @@ export function rowsToProducts(rows: string[][]): Product[] {
     const price = toNumber(get(r, "precio")) || toNumber(get(r, "costo"));
     if (!price) continue;
 
-    const slug = slugify(get(r, "id") || name);
-    const ml = toNumber(get(r, "ml"));
-    const presentation = get(r, "presentacion") || null;
     const category = asCategory(get(r, "tipo"));
-    const label =
-      [category === "Perfume" && ml ? `${ml} ml` : null, presentation].filter(Boolean).join(" · ") || "Único";
+    const { slug, variantId: id, label, ml, presentation } = variantIdentity({
+      id: get(r, "id"),
+      nombre: name,
+      tipo: get(r, "tipo"),
+      ml: get(r, "ml"),
+      presentacion: get(r, "presentacion"),
+    });
 
     let product = byId.get(slug);
     if (!product) {
@@ -135,12 +145,11 @@ export function rowsToProducts(rows: string[][]): Product[] {
       };
       byId.set(slug, product);
     }
-    const id = slugify(label);
     if (product.variants.some((v) => v.id === id)) continue;
     product.variants.push({
       id,
       label,
-      ml: ml || null,
+      ml,
       presentation,
       price,
       image: imageUrl(get(r, "foto")),

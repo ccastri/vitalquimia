@@ -11,6 +11,7 @@ import { WhatsAppFloat } from "@/components/WhatsAppFloat";
 import { site } from "@/lib/site";
 import Script from "next/script";
 import { getCatalog } from "@/lib/catalog";
+import { AttributionCapture } from "@/components/AttributionCapture";
 
 const cinzel = Cinzel({
   variable: "--font-cinzel",
@@ -30,7 +31,11 @@ export const metadata: Metadata = {
     template: "%s · Vitalquimia",
   },
   description:
-    "El arte de distribuir esencias globales. Perfumería árabe —Lattafa, Armaf, Afnan, Al Haramain y más— con asesoría personalizada y envío rápido.",
+    "El arte de distribuir esencias globales. Perfumes importados —Lattafa, Armaf, Afnan, Al Haramain y muchas casas más— con asesoría personalizada y envío rápido.",
+  // Verificación del dominio en el Business Manager de Meta (Seguridad de la marca → Dominios → Etiqueta meta).
+  ...(process.env.META_DOMAIN_VERIFICATION
+    ? { other: { "facebook-domain-verification": process.env.META_DOMAIN_VERIFICATION } }
+    : {}),
 };
 
 // Medición para pauta: defina estas variables en Vercel para activar GTM (GA4) y el Píxel de Meta.
@@ -64,6 +69,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <img height="1" width="1" style={{ display: "none" }} alt="" src={`https://www.facebook.com/tr?id=${PIXEL_ID}&ev=PageView&noscript=1`} />
           </noscript>
         ) : null}
+        <AttributionCapture />
         <CatalogProvider products={products}>
         <CartProvider>
           <Header />

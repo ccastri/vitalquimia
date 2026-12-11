@@ -6,7 +6,7 @@ import { cloneElement, useEffect, useRef, useState } from "react";
 import { WhatsAppIcon } from "@/components/WhatsAppIcon";
 import { CartLines } from "@/components/cart/CartLines";
 import { useCart } from "@/components/cart/CartProvider";
-import { toItem, track } from "@/lib/analytics";
+import { checkoutEventId, identify, toItem, track } from "@/lib/analytics";
 import { deliveryErrors, normalizePhone, type Delivery } from "@/lib/orders-shared";
 import { formatPrice, paymentMethods, site, whatsappLink, type PaymentMethodId } from "@/lib/site";
 import { inquiryMessage, orderMessage, type OrderSummary } from "@/lib/whatsapp-messages";
@@ -112,7 +112,13 @@ export function Checkout() {
     const items = lines.map((l) => toItem(l.product, l.variant, l.qty));
     track("add_shipping_info", { value: subtotal, items });
     track("add_payment_info", { value: subtotal, payment_type: pay.id, items });
-    track("begin_checkout", { value: subtotal, payment_type: pay.id, items, ...(orderId ? { order_id: orderId } : {}) });
+    identify({ celular: phone, nombre: data.nombre, ciudad: data.ciudad, departamento: data.departamento });
+    track("begin_checkout", {
+      value: subtotal,
+      payment_type: pay.id,
+      items,
+      ...(orderId ? { order_id: orderId, event_id: checkoutEventId(orderId) } : {}),
+    });
 
     if (orderId) {
       // Pedido registrado: pantalla de confirmación (los datos viajan en esta pestaña, no por la URL).

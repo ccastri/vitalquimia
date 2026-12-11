@@ -26,6 +26,8 @@ import {
 import { awsClientConfig } from "./aws";
 import { CLOSED_STATES, EDITABLE_STATES, type LogEntry, type Order, type OrderState, type Shipment } from "./orders-shared";
 import type { OrderData } from "./order-input";
+import { getStock, stockKey } from "./stock";
+import { diffUnits, orderUnits, STOCK_HELD, stockTransition, type Shortage, type StockUnit } from "./stock-shared";
 
 const table = () => process.env.PEDIDOS_TABLE ?? "";
 
@@ -174,16 +176,140 @@ export async function listOrdersPage(limit = 300, cursor?: string): Promise<{ or
   return { orders, next: start ? encodeCursor(start) : null };
 }
 
+/** Un cambio de stock hecho junto con un pedido: para el historial, la tienda, Meta y los avisos. */
+export type StockChange = { sku: string; nombre: string; delta: number; saldo: number };
+
 export type StateChange =
-  | { status: "ok"; order: Order }
+  | { status: "ok"; order: Order; stock?: StockChange[] }
   | { status: "conflict"; order: Order } // otro operador lo cambió antes: `order` es el estado actual
-  | { status: "missing" };
+  | { status: "missing" }
+  | { status: "sin_stock"; faltantes: Shortage[] }; // no alcanzan las unidades: el pedido no cambió
+
+/** "Khamrah (100 ml · Caja)" por SKU, desde las líneas del pedido. */
+const namesOf = (items: Order["items"]) => new Map(items.map((i) => [`${i.slug}/${i.varianteId}`, `${i.nombre} (${i.variante})`]));
+
+/** Actualización atómica de un SKU dentro de una transacción. Salidas: exige que alcancen las unidades. */
+function stockUpdate(sku: string, delta: number, por: string, now: string) {
+  return {
+    Update: {
+      TableName: table(),
+      Key: { id: stockKey(sku) },
+      UpdateExpression: "SET actualizado = :now, actualizadoPor = :por ADD unidades :d",
+      ConditionExpression: delta < 0 ? "unidades >= :need" : "attribute_exists(unidades)",
+      ExpressionAttributeValues: { ":now": now, ":por": por, ":d": delta, ...(delta < 0 ? { ":need": -delta } : {}) },
+    },
+  };
+}
+
+/** Faltantes (con las unidades actuales) entre los cambios que sacan stock. */
+async function shortages(changes: { sku: string; delta: number }[], names: Map<string, string>): Promise<Shortage[]> {
+  const out = changes.filter((c) => c.delta < 0);
+  const now = await getStock(out.map((c) => c.sku));
+  return out
+    .filter((c) => now.has(c.sku) && now.get(c.sku)! < -c.delta)
+    .map((c) => ({ sku: c.sku, nombre: names.get(c.sku) ?? c.sku, pedidas: -c.delta, quedan: Math.max(0, now.get(c.sku)!) }));
+}
+
+async function withBalances(changes: { sku: string; delta: number }[], names: Map<string, string>): Promise<StockChange[]> {
+  if (!changes.length) return [];
+  const now = await getStock(changes.map((c) => c.sku));
+  return changes.map((c) => ({ sku: c.sku, nombre: names.get(c.sku) ?? c.sku, delta: c.delta, saldo: now.get(c.sku) ?? 0 }));
+}
 
 /**
- * Cambia el estado solo si sigue siendo `previo` (el que vio el operador) y agrega el cambio
- * al historial en la misma escritura (no puede quedar un estado sin su registro).
+ * Cambia el estado y, si es una confirmación o una devolución (spec 002), mueve el stock **en la misma
+ * transacción**: confirmar descuenta las unidades de los SKU controlados (falla si no alcanzan); pasar de venta
+ * a cancelado / sin respuesta devuelve exactamente lo que el pedido descontó.
  */
 export async function setOrderState(
+  id: string,
+  previo: OrderState,
+  estado: OrderState,
+  operator: string,
+  envio?: Shipment,
+): Promise<StateChange> {
+  const current = await getOrder(id);
+  if (!current) return { status: "missing" };
+  const move = stockTransition(previo, estado, Boolean(current.stock));
+  if (!move) return updateStateOnly(id, previo, estado, operator, envio);
+  if (current.estado !== previo) return { status: "conflict", order: current };
+
+  const names = namesOf(current.items);
+  let changes: { sku: string; delta: number }[];
+  let held: StockUnit[] | null;
+  if (move === "descontar") {
+    const units = orderUnits(current.items);
+    const controlled = await getStock([...units.keys()]);
+    changes = [...units].filter(([sku]) => controlled.has(sku)).map(([sku, q]) => ({ sku, delta: -q }));
+    const short = changes
+      .filter((c) => controlled.get(c.sku)! < -c.delta)
+      .map((c) => ({ sku: c.sku, nombre: names.get(c.sku) ?? c.sku, pedidas: -c.delta, quedan: Math.max(0, controlled.get(c.sku)!) }));
+    if (short.length) return { status: "sin_stock", faltantes: short };
+    held = changes.map((c) => ({ sku: c.sku, cantidad: -c.delta }));
+  } else {
+    const before = current.stock ?? [];
+    const controlled = await getStock(before.map((h) => h.sku));
+    // Un SKU que dejó de estar controlado no recibe devolución (se vende sin límite).
+    changes = before.filter((h) => controlled.has(h.sku)).map((h) => ({ sku: h.sku, delta: h.cantidad }));
+    held = null;
+  }
+
+  const now = new Date().toISOString();
+  const version = current.version;
+  const orderUpdate = {
+    Update: {
+      TableName: table(),
+      Key: { id },
+      UpdateExpression:
+        "SET estado = :e, actualizado = :a, actualizadoPor = :o, historial = list_append(if_not_exists(historial, :vacio), :h)" +
+        (envio ? ", envio = :envio" : "") +
+        (held ? ", stock = :stock" : "") +
+        " ADD version :uno" +
+        (held ? "" : " REMOVE stock"),
+      ConditionExpression:
+        `tipo = :t AND estado = :p AND ${version ? "version = :v" : "attribute_not_exists(version)"} AND ` +
+        (held ? "attribute_not_exists(stock)" : "attribute_exists(stock)"),
+      ExpressionAttributeValues: {
+        ":e": estado,
+        ":p": previo,
+        ":t": "pedido",
+        ":a": now,
+        ":o": operator,
+        ":vacio": [],
+        ":uno": 1,
+        ":h": [{ estado, por: operator, en: now }],
+        ...(envio ? { ":envio": envio } : {}),
+        ...(held ? { ":stock": held } : {}),
+        ...(version ? { ":v": version } : {}),
+      },
+    },
+  };
+
+  try {
+    await db().send(new TransactWriteCommand({ TransactItems: [orderUpdate, ...changes.map((c) => stockUpdate(c.sku, c.delta, operator, now))] }));
+  } catch (error) {
+    if (!(error instanceof TransactionCanceledException)) throw error;
+    if (conditionFailed(error, 0)) {
+      const latest = await getOrder(id);
+      return latest ? { status: "conflict", order: latest } : { status: "missing" };
+    }
+    const short = await shortages(changes, names);
+    if (short.length) return { status: "sin_stock", faltantes: short };
+    // Otro cambio de stock al mismo tiempo (p. ej. alguien quitó el control): se informa como conflicto.
+    const latest = await getOrder(id);
+    return latest ? { status: "conflict", order: latest } : { status: "missing" };
+  }
+  const order = await getOrder(id);
+  if (!order) return { status: "missing" };
+  return { status: "ok", order, stock: await withBalances(changes, names) };
+}
+
+
+/**
+ * Cambio de estado sin movimiento de stock: solo si sigue siendo `previo` (el que vio el operador), y agrega
+ * el cambio al historial en la misma escritura (no puede quedar un estado sin su registro).
+ */
+async function updateStateOnly(
   id: string,
   previo: OrderState,
   estado: OrderState,
@@ -251,7 +377,12 @@ export async function addOrderNote(id: string, texto: string, operator: string):
   }
 }
 
-export type OrderEdit = { status: "ok"; order: Order } | { status: "conflict"; order: Order } | { status: "missing" } | { status: "locked" };
+export type OrderEdit =
+  | { status: "ok"; order: Order; stock?: StockChange[] }
+  | { status: "conflict"; order: Order }
+  | { status: "missing" }
+  | { status: "locked" }
+  | { status: "sin_stock"; faltantes: Shortage[] };
 
 /**
  * Reemplaza productos, entrega y pago si el pedido sigue en un estado editable y nadie lo cambió desde
@@ -266,17 +397,26 @@ export async function updateOrderData(
 ): Promise<OrderEdit> {
   const now = new Date().toISOString();
   const states = Object.fromEntries(EDITABLE_STATES.map((s, i) => [`:s${i}`, s]));
+
+  // Pedido con stock descontado (confirmado): el stock se ajusta por la diferencia en la misma transacción (spec 002, CA-6).
+  const current = await getOrder(id);
+  if (current?.stock && STOCK_HELD.includes(current.estado)) {
+    return updateHeldOrder(current, version, data, operator, resumen, now, states);
+  }
+
   try {
     const res = await db().send(
       new UpdateCommand({
         TableName: table(),
         Key: { id },
         UpdateExpression:
-          "SET cliente = :c, items = :i, subtotal = :st, envioGratis = :eg, pago = :pg, actualizado = :a, actualizadoPor = :o, " +
+          "SET cliente = :c, #items = :i, subtotal = :st, envioGratis = :eg, pago = :pg, actualizado = :a, actualizadoPor = :o, " +
           "bitacora = list_append(if_not_exists(bitacora, :vacio), :n) ADD version :uno",
         ConditionExpression: `tipo = :t AND estado IN (${Object.keys(states).join(", ")}) AND (${
           version ? "version = :v" : "attribute_not_exists(version)"
         })`,
+        // "items" es palabra reservada de DynamoDB: va con alias.
+        ExpressionAttributeNames: { "#items": "items" },
         ExpressionAttributeValues: {
           ":t": "pedido",
           ":c": data.cliente,
@@ -303,6 +443,71 @@ export async function updateOrderData(
     if (!EDITABLE_STATES.includes(current.estado)) return { status: "locked" };
     return { status: "conflict", order: current };
   }
+}
+
+async function updateHeldOrder(
+  current: Order,
+  version: number,
+  data: OrderData,
+  operator: string,
+  resumen: string,
+  now: string,
+  states: Record<string, OrderState>,
+): Promise<OrderEdit> {
+  const held = current.stock ?? [];
+  const next = orderUnits(data.items);
+  const controlled = await getStock([...next.keys(), ...held.map((h) => h.sku)]);
+  const { changes, after } = diffUnits(held, next, new Set(controlled.keys()));
+  const names = new Map([...namesOf(current.items), ...namesOf(data.items)]);
+  const short = changes
+    .filter((c) => c.delta < 0 && controlled.get(c.sku)! < -c.delta)
+    .map((c) => ({ sku: c.sku, nombre: names.get(c.sku) ?? c.sku, pedidas: -c.delta, quedan: Math.max(0, controlled.get(c.sku)!) }));
+  if (short.length) return { status: "sin_stock", faltantes: short };
+
+  const orderUpdate = {
+    Update: {
+      TableName: table(),
+      Key: { id: current.id },
+      UpdateExpression:
+        "SET cliente = :c, #items = :i, subtotal = :st, envioGratis = :eg, pago = :pg, actualizado = :a, actualizadoPor = :o, " +
+        "stock = :stock, bitacora = list_append(if_not_exists(bitacora, :vacio), :n) ADD version :uno",
+      ConditionExpression: `tipo = :t AND estado IN (${Object.keys(states).join(", ")}) AND attribute_exists(stock) AND (${
+        version ? "version = :v" : "attribute_not_exists(version)"
+      })`,
+      ExpressionAttributeNames: { "#items": "items" },
+      ExpressionAttributeValues: {
+        ":t": "pedido",
+        ":c": data.cliente,
+        ":i": data.items,
+        ":st": data.subtotal,
+        ":eg": data.envioGratis,
+        ":pg": data.pago,
+        ":a": now,
+        ":o": operator,
+        ":vacio": [],
+        ":uno": 1,
+        ":stock": after,
+        ":n": [{ tipo: "edicion", texto: resumen, por: operator, en: now } satisfies LogEntry],
+        ...states,
+        ...(version ? { ":v": version } : {}),
+      },
+    },
+  };
+  try {
+    await db().send(new TransactWriteCommand({ TransactItems: [orderUpdate, ...changes.map((c) => stockUpdate(c.sku, c.delta, operator, now))] }));
+  } catch (error) {
+    if (!(error instanceof TransactionCanceledException)) throw error;
+    const latest = await getOrder(current.id);
+    if (!latest) return { status: "missing" };
+    if (!conditionFailed(error, 0)) {
+      const again = await shortages(changes, names);
+      if (again.length) return { status: "sin_stock", faltantes: again };
+    }
+    if (!EDITABLE_STATES.includes(latest.estado)) return { status: "locked" };
+    return { status: "conflict", order: latest };
+  }
+  const order = await getOrder(current.id);
+  return order ? { status: "ok", order, stock: await withBalances(changes, names) } : { status: "missing" };
 }
 
 /** Pedidos creados desde `desde` (ISO), del más reciente al más antiguo. Para el resumen y la exportación. */
@@ -364,9 +569,33 @@ export async function anonymizeOrder(order: Order, por: string, motivo: string):
       new UpdateCommand({
         TableName: table(),
         Key: { id: order.id },
-        UpdateExpression: "SET cliente = :c, bitacora = :b, anonimizado = :a ADD version :uno",
+        UpdateExpression:
+          "SET cliente = :c, bitacora = :b, anonimizado = :a ADD version :uno" +
+          (order.atribucion ? " REMOVE atribucion.ip, atribucion.ua, atribucion.fbp, atribucion.fbc, atribucion.fbclid" : ""),
         ConditionExpression: "tipo = :t AND attribute_not_exists(anonimizado)",
         ExpressionAttributeValues: { ":t": "pedido", ":c": cliente, ":b": bitacora, ":a": now, ":uno": 1 },
+      }),
+    );
+    return true;
+  } catch (error) {
+    if (error instanceof ConditionalCheckFailedException) return false;
+    throw error;
+  }
+}
+
+/**
+ * Marca que la compra de este pedido ya se envió a Meta. Devuelve false si ya estaba marcada
+ * (p. ej. se confirmó, pasó a "sin respuesta" y se volvió a confirmar): así no se cuenta dos veces.
+ */
+export async function markMetaPurchase(id: string): Promise<boolean> {
+  try {
+    await db().send(
+      new UpdateCommand({
+        TableName: table(),
+        Key: { id },
+        UpdateExpression: "SET metaCompra = :a",
+        ConditionExpression: "tipo = :t AND attribute_not_exists(metaCompra)",
+        ExpressionAttributeValues: { ":t": "pedido", ":a": new Date().toISOString() },
       }),
     );
     return true;

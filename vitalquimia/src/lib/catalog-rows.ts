@@ -85,3 +85,30 @@ export const rowsToTable = (rows: CatalogRow[]): string[][] => [
   [...COLUMNS],
   ...rows.map((r) => COLUMNS.map((c) => r[c] ?? "")),
 ];
+
+/** "$55.000", "55,000", "55000" or "55000.0" (Excel/Sheets decimal) → 55000 */
+export const toNumber = (s: string) => {
+  const digits = s.replace(/\.0+$/, "").replace(/[^\d]/g, "");
+  return digits ? Number(digits) : NaN;
+};
+
+export const isKitType = (tipo: string) => /^(kit|set)/i.test(tipo.trim());
+
+/**
+ * Identidad de una presentación, la única fuente de slug, etiqueta e id de variante. La usan la tienda
+ * (`rowsToProducts`), el inventario (`rowSku`) y Meta: si cambia aquí, cambia en todos a la vez.
+ */
+export function variantIdentity(r: { id: string; nombre: string; tipo: string; ml: string; presentacion: string }) {
+  const slug = slugify(r.id.trim() || r.nombre.trim());
+  const ml = toNumber(r.ml);
+  const presentation = r.presentacion.trim() || null;
+  const kit = isKitType(r.tipo);
+  const label = [!kit && ml ? `${ml} ml` : null, presentation].filter(Boolean).join(" · ") || "Único";
+  return { slug, variantId: slugify(label), label, ml: ml || null, presentation, kit };
+}
+
+/** SKU de una fila del catálogo: "slug/variante", igual al content_id del Píxel y al id en Meta. */
+export const rowSku = (r: CatalogRow) => {
+  const v = variantIdentity(r);
+  return `${v.slug}/${v.variantId}`;
+};

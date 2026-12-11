@@ -63,3 +63,14 @@ export async function notifyNewOrder(o: Order) {
     console.error("[avisos] No se pudo avisar el pedido", o.id, error);
   }
 }
+
+/** Aviso de stock bajo o agotado después de una venta (spec 002, CA-13). Nunca lanza. */
+export async function notifyStock(items: { nombre: string; saldo: number }[]) {
+  if (!notifyEnabled() || !items.length) return;
+  const lines = items.map((i) => (i.saldo <= 0 ? `✕ <b>Agotado</b>: ${escape(i.nombre)}` : `⚠ Quedan <b>${i.saldo}</b>: ${escape(i.nombre)}`));
+  try {
+    await sendTelegram(["📦 <b>Stock</b>", ...lines].join("\n"), { text: "Abrir inventario", url: adminUrl("/admin/inventario") });
+  } catch (error) {
+    console.error("[avisos] No se pudo avisar el stock", error);
+  }
+}

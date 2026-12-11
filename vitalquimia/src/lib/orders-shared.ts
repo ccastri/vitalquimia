@@ -58,6 +58,29 @@ export type LogEntry = { tipo: "nota" | "edicion"; texto: string; por: string; e
 /** Un cambio de estado: quién (operador, o "cliente" al crear el pedido) y cuándo. */
 export type StateEvent = { estado: OrderState; por: string; en: string };
 
+/**
+ * De dónde llegó el cliente (última visita con UTM o clic de anuncio, hasta 30 días antes) y los
+ * identificadores del Píxel. Sirve para el ROAS real por campaña en /admin/campanas y para la API de
+ * Conversiones. `ip`, `ua`, `fbp` y `fbc` se borran al anonimizar el pedido.
+ */
+export type Attribution = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+  utm_content?: string;
+  utm_term?: string;
+  /** Id de la campaña de Meta ({{campaign.id}} en los parámetros de URL del anuncio). */
+  utm_id?: string;
+  fbclid?: string;
+  /** Página donde aterrizó y cuándo. */
+  landing?: string;
+  visita?: string;
+  fbp?: string;
+  fbc?: string;
+  ip?: string;
+  ua?: string;
+};
+
 export type Order = {
   id: string;
   tipo: "pedido";
@@ -79,6 +102,14 @@ export type Order = {
   envio?: Shipment;
   /** Sube con cada cambio: una edición solo se guarda si nadie cambió el pedido mientras tanto. */
   version?: number;
+  atribucion?: Attribution;
+  /**
+   * Unidades que este pedido descontó del stock al confirmarse (spec 002). Presente = descontado; se quita al
+   * devolverlas. Los pedidos confirmados antes del stock no lo tienen y no devuelven nada al cancelarse.
+   */
+  stock?: { sku: string; cantidad: number }[];
+  /** Fecha en que la compra se envió a Meta (API de Conversiones); evita enviarla dos veces. */
+  metaCompra?: string;
   /** Fecha en que se borraron los datos personales (por plazo de conservación o a pedido del cliente). */
   anonimizado?: string;
 };

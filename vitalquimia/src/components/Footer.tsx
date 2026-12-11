@@ -90,12 +90,12 @@ export function Footer() {
         {/* Mapa de la tienda */}
         <div className="mx-auto grid max-w-[1140px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-12">
           <div className="md:col-span-4">
-            <Link href="/" className="logo-link flex items-center gap-3" aria-label="Vitalquimia, perfumería árabe. Inicio">
+            <Link href="/" className="logo-link flex items-center gap-3" aria-label="Vitalquimia, perfumería. Inicio">
               <Monogram className="h-12 w-12 text-shell" />
               <Lockup dark />
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-shell/65">
-              {site.tagline}. Perfumería árabe con asesoría uno a uno y envío gratis desde {formatPrice(site.freeShippingFrom)}.
+              {site.tagline}. Perfumes importados con asesoría uno a uno y envío gratis desde {formatPrice(site.freeShippingFrom)}.
             </p>
             <a
               href={whatsappLink("Hola Vitalquimia, quiero recibir los nuevos lanzamientos.")}
@@ -150,6 +150,9 @@ export function Footer() {
                 </li>
                 <li>
                   <FooterLink href="/carrito">Tu bolsa</FooterLink>
+                </li>
+                <li>
+                  <FooterLink href="/privacidad">Privacidad y datos</FooterLink>
                 </li>
                 {contact.map((c) => (
                   <li key={c.href}>

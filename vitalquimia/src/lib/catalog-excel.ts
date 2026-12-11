@@ -104,7 +104,7 @@ export async function catalogToExcel(rows: CatalogRow[]): Promise<Buffer> {
 }
 
 /** Texto de una celda, sea número, texto, enlace, fórmula o texto con formato. */
-function cellText(value: ExcelJS.CellValue): string {
+export function cellText(value: ExcelJS.CellValue): string {
   if (value === null || value === undefined) return "";
   if (typeof value === "number") return Number.isInteger(value) ? String(value) : String(Math.round(value));
   if (typeof value === "string" || typeof value === "boolean") return String(value);

@@ -43,8 +43,8 @@ const base: Collection = {
   eyebrow: "Catálogo 2026",
   title: "Toda la tienda",
   headline: ["Tu próxima", "esencia favorita"],
-  subtitle: "Perfumería árabe de las casas más buscadas, elegida una a una.",
-  seo: "Perfumes árabes y kits de regalo: Lattafa, Armaf, Afnan, Al Haramain, Orientica y más.",
+  subtitle: "Perfumes importados de las casas más buscadas, elegidos uno a uno.",
+  seo: "Perfumes importados y kits de regalo: Lattafa, Armaf, Afnan, Al Haramain, Orientica y más.",
   bg: "#F5E6DA",
 };
 
@@ -55,7 +55,7 @@ export const collections: Record<"todo" | Gender | "Kit", Collection> = {
     title: "Perfumes para dama",
     headline: ["Huele a", "inolvidable"],
     subtitle: "Florales, frutales y gourmand: Yara, Khamrah, Bharara y más, con estela que se nota.",
-    seo: "Perfumes árabes para dama: Yara, Bharara, Orientica, Lattafa y más. Asesoría por WhatsApp.",
+    seo: "Perfumes para dama: Yara, Bharara, Orientica, Lattafa y más. Asesoría por WhatsApp.",
     bg: "#F4DFDC",
   },
   Hombre: {
@@ -63,7 +63,7 @@ export const collections: Record<"todo" | Gender | "Kit", Collection> = {
     title: "Perfumes para hombre",
     headline: ["Presencia que", "se nota"],
     subtitle: "Amaderados, frescos y especiados: Club de Nuit, 9PM, Asad, Odyssey y más.",
-    seo: "Perfumes árabes para hombre: Club de Nuit, 9PM, Asad, Odyssey y más. Asesoría por WhatsApp.",
+    seo: "Perfumes para hombre: Club de Nuit, 9PM, Asad, Odyssey y más. Asesoría por WhatsApp.",
     bg: "#EFE2D5",
   },
   Unisex: {
@@ -71,7 +71,7 @@ export const collections: Record<"todo" | Gender | "Kit", Collection> = {
     title: "Perfumes unisex",
     headline: ["Ámbar, oud", "y vainilla"],
     subtitle: "Ámbar, oud y vainilla para todos: Khamrah, Amber Oud, Orientica y más.",
-    seo: "Perfumes árabes unisex: Khamrah, Amber Oud, Orientica y más.",
+    seo: "Perfumes unisex: Khamrah, Amber Oud, Orientica y más.",
     bg: "#F7EEDB",
   },
   Kit: {
@@ -79,7 +79,7 @@ export const collections: Record<"todo" | Gender | "Kit", Collection> = {
     title: "Kits y sets de regalo",
     headline: ["Regalos que", "enamoran"],
     subtitle: "Minis, cremas y splash en sets listos para entregar. Pregúntanos por el contenido exacto.",
-    seo: "Kits y sets de perfumes árabes listos para regalar.",
+    seo: "Kits y sets de perfumes listos para regalar.",
     bg: "#F5ECD7",
   },
 };

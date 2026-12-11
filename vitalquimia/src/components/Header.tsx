@@ -129,7 +129,7 @@ export function Header() {
           className={`overflow-hidden bg-ink text-shell transition-[max-height,opacity] duration-300 ${scrolled ? "max-h-0 opacity-0" : "max-h-10 opacity-100"}`}
         >
           <div className="mx-auto flex h-9 max-w-[1140px] items-center justify-between gap-4 px-4 text-xs sm:px-6">
-            <span className="hidden text-shell/55 md:inline">Perfumería árabe · Colombia</span>
+            <span className="hidden text-shell/55 md:inline">Perfumería · Colombia</span>
             <div className="flex flex-1 items-center justify-center gap-3 md:flex-none">
               <span key={msg} className="animate-[slideUp_0.45s_cubic-bezier(0.22,1,0.36,1)] font-medium" aria-live="polite">
                 {announcements[msg]}
@@ -171,7 +171,7 @@ export function Header() {
                 </svg>
               </button>
 
-              <Link href="/" className="logo-link flex items-center gap-2.5" aria-label="Vitalquimia, perfumería árabe. Inicio">
+              <Link href="/" className="logo-link flex items-center gap-2.5" aria-label="Vitalquimia, perfumería. Inicio">
                 <Monogram intro className="h-10 w-10 text-ink" />
                 <Lockup className="hidden sm:flex" />
               </Link>

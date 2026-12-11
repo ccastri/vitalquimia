@@ -34,19 +34,52 @@ const metaEvents: Record<string, string> = {
   generate_lead: "Contact",
 };
 
-export function track(event: string, params: { items?: Item[]; value?: number; [k: string]: unknown } = {}) {
+/** Mismo event_id que envía el servidor (src/lib/meta-capi.ts): Meta cuenta el evento una sola vez. */
+export const checkoutEventId = (orderId: string) => `checkout-${orderId}`;
+
+export function track(event: string, params: { items?: Item[]; value?: number; event_id?: string; [k: string]: unknown } = {}) {
   if (typeof window === "undefined") return;
-  const payload = { currency: site.currency, ...params };
+  const { event_id, ...rest } = params;
+  const payload = { currency: site.currency, ...rest };
   window.dataLayer?.push({ ecommerce: null });
-  window.dataLayer?.push({ event, ecommerce: payload });
+  window.dataLayer?.push({ event, ecommerce: payload, ...(event_id ? { event_id } : {}) });
   const meta = metaEvents[event];
   if (meta && window.fbq) {
-    window.fbq("track", meta, {
+    const items = params.items ?? [];
+    const data = {
       currency: site.currency,
       value: params.value,
-      content_ids: params.items?.map((i) => i.item_id),
       content_type: "product",
+      content_ids: items.length ? items.map((i) => i.item_id) : undefined,
+      contents: items.length ? items.map((i) => ({ id: i.item_id, quantity: i.quantity ?? 1, item_price: i.price })) : undefined,
+      num_items: items.length ? items.reduce((n, i) => n + (i.quantity ?? 1), 0) : undefined,
+      content_name: items.length === 1 ? items[0].item_name : undefined,
+      content_category: items.length === 1 ? items[0].item_category : undefined,
       search_string: params.search_term,
-    });
+      method: params.method,
+    };
+    if (event_id) window.fbq("track", meta, data, { eventID: event_id });
+    else window.fbq("track", meta, data);
   }
+}
+
+/**
+ * Coincidencia avanzada del Píxel: con los datos que el cliente escribió en el checkout, Meta
+ * reconoce a más personas (el Píxel los cifra en el navegador antes de enviarlos).
+ */
+export function identify(user: { celular: string; nombre: string; ciudad: string; departamento: string }) {
+  if (typeof window === "undefined" || !window.fbq) return;
+  const id = process.env.NEXT_PUBLIC_META_PIXEL_ID || site.metaPixelId;
+  const plain = (s: string) => s.trim().toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+  const phone = user.celular.replace(/\D/g, "");
+  const [fn, ...ln] = user.nombre.trim().split(/\s+/);
+  window.fbq("init", id, {
+    ph: phone ? `57${phone}` : undefined,
+    external_id: phone ? `57${phone}` : undefined,
+    fn: plain(fn ?? "") || undefined,
+    ln: plain(ln.join(" ")) || undefined,
+    ct: plain(user.ciudad) || undefined,
+    st: plain(user.departamento) || undefined,
+    country: "co",
+  });
 }

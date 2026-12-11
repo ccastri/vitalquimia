@@ -44,9 +44,9 @@ export default async function Home() {
     <div className="pb-6">
       <CampaignHero
         as="h1"
-        eyebrow={`Perfumería árabe · ${products.length} productos`}
+        eyebrow={`Perfumería · ${products.length} productos`}
         headline={todo.headline}
-        subtitle="Lattafa, Armaf, Afnan, Al Haramain y más casas árabes, elegidas una a una. Te asesoramos por WhatsApp para encontrar la tuya."
+        subtitle="Perfumes importados de las casas más buscadas —Lattafa, Armaf, Afnan, Al Haramain y más—, elegidos uno a uno. Te asesoramos por WhatsApp para encontrar el tuyo."
         bg={todo.bg}
         minPrice={products.length ? Math.min(...products.map(fromPrice)) : undefined}
         showcase={spotlight.slice(0, 3)}

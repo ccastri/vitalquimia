@@ -92,5 +92,5 @@ export function describe(product: Product) {
     return `Un set de ${product.house === "Línea árabe" ? "la línea árabe" : product.house} listo para regalar o para darte un gusto. Pregúntanos por su contenido exacto.`;
   }
   const who = product.gender === "Dama" ? "para ella" : product.gender === "Hombre" ? "para él" : "para compartir";
-  return `${product.name} de ${product.house === "Línea árabe" ? "nuestra línea árabe" : product.house}, una fragancia ${who} de la perfumería árabe: intensa, duradera y con gran estela.`;
+  return `${product.name} de ${product.house === "Línea árabe" ? "nuestra línea árabe" : product.house}, una fragancia ${who}: intensa, duradera y con gran estela.`;
 }

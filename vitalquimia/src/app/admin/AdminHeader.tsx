@@ -3,7 +3,9 @@ import { logout } from "./actions";
 
 const TABS = [
   { href: "/admin/pedidos", label: "Pedidos" },
+  { href: "/admin/inventario", label: "Inventario" },
   { href: "/admin/resumen", label: "Resumen" },
+  { href: "/admin/campanas", label: "Campañas" },
   { href: "/admin", label: "Catálogo" },
   { href: "/admin/estado", label: "Estado" },
 ] as const;

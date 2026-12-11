@@ -2,8 +2,13 @@
 
 import { randomBytes } from "node:crypto";
 import { updateTag } from "next/cache";
+import { syncMetaCatalogLater } from "@/lib/meta-catalog";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { sendPurchaseEvent } from "@/lib/meta-capi";
+import { afterStockChange, shortageMessage } from "@/lib/stock-effects";
+import { STOCK_HELD } from "@/lib/stock-shared";
 import { checkCredentials, endSession, requireOperator, requireOperatorInfo, startSession } from "@/lib/admin-session";
 import { clearFailures, lockedMinutes, recordFailure } from "@/lib/login-guard";
 import { notifyEnabled, sendTelegram } from "@/lib/notify";
@@ -16,6 +21,7 @@ import {
   listOrders,
   listOrdersPage,
   listOrdersSince,
+  markMetaPurchase,
   ordersEnabled,
   setOrderState,
   updateOrderData,
@@ -104,7 +110,7 @@ export async function changeOrderState(
   previo: OrderState,
   estado: OrderState,
   envio?: Shipment,
-): Promise<StateChange | { status: "error"; error: string }> {
+): Promise<Exclude<StateChange, { status: "sin_stock" }> | { status: "error"; error: string }> {
   const operator = await requireOperator();
   if (!ordersEnabled()) return { status: "error", error: "La tabla de pedidos no está configurada." };
   if (!isOrderId(id) || !isState(previo) || !isState(estado)) {
@@ -116,7 +122,20 @@ export async function changeOrderState(
     if (!(CARRIERS as readonly string[]).includes(transportadora)) return { status: "error", error: "Elige la transportadora." };
     shipment = { transportadora, guia: cleanText(envio.guia, 60) };
   }
-  return setOrderState(id, previo, estado, operator, shipment);
+  const result = await setOrderState(id, previo, estado, operator, shipment);
+  if (result.status === "sin_stock") {
+    return { status: "error", error: `No se confirmó: ${shortageMessage(result.faltantes)} Edita el pedido o registra la entrada en Inventario.` };
+  }
+  if (result.status === "ok") {
+    // Stock: historial, tienda y Meta si algo se agotó, aviso de stock bajo (spec 002).
+    afterStockChange(result.stock, result.stock?.some((c) => c.delta < 0) ? "venta" : "devolucion", id, operator);
+    // Venta confirmada: se reporta a Meta (API de Conversiones) una sola vez por pedido.
+    if (estado === "confirmado") {
+      const order = result.order;
+      after(() => sendPurchaseEvent(order, markMetaPurchase));
+    }
+  }
+  return result;
 }
 
 const isOrderId = (id: unknown) => /^VQ-\d{6}-[A-Z0-9]{4}$/.test(String(id));
@@ -154,16 +173,19 @@ export async function editOrder(
   id: string,
   version: number,
   input: OrderInput,
-): Promise<OrderEdit | { status: "error"; error: string }> {
+): Promise<Exclude<OrderEdit, { status: "sin_stock" }> | { status: "error"; error: string }> {
   const operator = await requireOperator();
   if (!ordersEnabled() || !isOrderId(id)) return { status: "error", error: "Datos no válidos." };
   const before = await getOrder(id);
   if (!before) return { status: "missing" };
-  const data = await buildOrderData(input, before.items);
+  const data = await buildOrderData(input, before.items, STOCK_HELD.includes(before.estado) ? before.stock : undefined);
   if ("error" in data) return { status: "error", error: data.error };
   const resumen = describeEdit(before, data);
   if (!resumen) return { status: "error", error: "No hay cambios para guardar." };
-  return updateOrderData(id, Number(version) || 0, data, operator, resumen);
+  const result = await updateOrderData(id, Number(version) || 0, data, operator, resumen);
+  if (result.status === "sin_stock") return { status: "error", error: `No se guardó: ${shortageMessage(result.faltantes)}` };
+  if (result.status === "ok") afterStockChange(result.stock, "edicion", id, operator);
+  return result;
 }
 
 /** "Productos: 2 × Khamrah (antes 1) · Dirección: Cra 5 # 10-20 → Cl 8 # 3-1" */
@@ -296,6 +318,7 @@ export async function saveRow(originalKey: string | null, input: CatalogRow): Pr
     try {
       await writeCatalog({ ...current.data, rows, updatedAt: row.actualizado!, updatedBy: operator }, current.etag);
       updateTag("catalog");
+      syncMetaCatalogLater();
       await logCatalogChange(operator, rowLabel(row), describeRowChange(before, row));
       return { ok: true, rows };
     } catch (error) {

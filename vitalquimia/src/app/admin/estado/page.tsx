@@ -4,6 +4,7 @@ import { getCatalog } from "@/lib/catalog";
 import { adminUrl, notifyEnabled } from "@/lib/notify";
 import { checkOrdersTable, ordersEnabled, retentionDays } from "@/lib/orders";
 import { readCatalog, s3Enabled } from "@/lib/s3";
+import { adAccountId, adsEnabled, capiEnabled, graph, instagramId, pageId, pixelId } from "@/lib/meta";
 import { AdminHeader } from "../AdminHeader";
 import { TestNotification } from "./TestNotification";
 
@@ -34,7 +35,7 @@ export default function StatusPage() {
 
 async function Status() {
   const operator = await requireOperator();
-  const checks = await Promise.all([access(), aws(), catalogS3(), shop(), orders(), notices(), privacy()]);
+  const checks = await Promise.all([access(), aws(), catalogS3(), shop(), orders(), notices(), privacy(), meta()]);
   const worst = checks.some((c) => c.level === "error") ? "error" : checks.some((c) => c.level === "warn") ? "warn" : "ok";
 
   return (
@@ -209,4 +210,47 @@ async function privacy(): Promise<Check> {
         summary: "La tarea diaria no está activa: define CRON_SECRET (16+ caracteres) en Vercel y vuelve a desplegar.",
         detail,
       };
+}
+
+async function meta(): Promise<Check> {
+  const name = "Meta (píxel, conversiones y campañas)";
+  const detail = (
+    <>
+      <p>
+        Píxel: <Raw value={pixelId()} /> · Cuenta publicitaria: <Raw value={adAccountId() || undefined} /> · Token de campañas:{" "}
+        {process.env.META_ADS_TOKEN ? "definido" : <em>sin definir</em>} · Token de conversiones:{" "}
+        {process.env.META_CAPI_TOKEN ? "definido" : process.env.META_ADS_TOKEN ? "usa el de campañas" : <em>sin definir</em>}
+        {process.env.META_TEST_EVENT_CODE ? " · modo prueba activo (META_TEST_EVENT_CODE)" : ""}
+      </p>
+      <p>
+        Catálogo de Meta: {process.env.META_CATALOG_ID ? <Raw value={process.env.META_CATALOG_ID} /> : <em>sin definir</em>} (se sincroniza al guardar
+        el catálogo; ver Campañas).
+      </p>
+      <p>
+        Página para anuncios creados desde la tienda: {pageId() ? <Raw value={pageId()} /> : <em>sin definir (META_PAGE_ID)</em>} · Instagram:{" "}
+        {instagramId() ? <Raw value={instagramId()} /> : <em>sin definir (los anuncios no salen en Instagram ni Threads)</em>}
+        {process.env.META_ADS_SANDBOX === "1" ? " · META_ADS_SANDBOX activo: este entorno puede publicar campañas" : ""}
+      </p>
+    </>
+  );
+  if (!adsEnabled() && !capiEnabled()) {
+    return { name, level: "warn", summary: "Solo el píxel está activo. Faltan META_ADS_TOKEN y META_AD_ACCOUNT_ID.", detail };
+  }
+  if (!adsEnabled()) return { name, level: "warn", summary: "Conversiones activas; falta META_AD_ACCOUNT_ID para el panel de campañas.", detail };
+  try {
+    const a = await graph<{ name: string; account_status: number }>(adAccountId(), { params: { fields: "name,account_status" } });
+    if (a.account_status !== 1) {
+      return { name, level: "warn", summary: `La cuenta «${a.name}» no está activa en Meta (estado ${a.account_status}).`, detail };
+    }
+    // Constructor de campañas (spec 003, CA-12): la página tiene que existir y ser accesible con el token.
+    if (!pageId()) return { name, level: "warn", summary: `Conectado a «${a.name}». Falta META_PAGE_ID para publicar campañas desde la tienda.`, detail };
+    try {
+      const p = await graph<{ name: string }>(pageId(), { params: { fields: "name" } });
+      return { name, level: "ok", summary: `Conectado a la cuenta «${a.name}» y a la página «${p.name}».`, detail };
+    } catch (error) {
+      return { name, level: "warn", summary: `Conectado a «${a.name}», pero el token no puede usar la página: ${message(error)}`, detail };
+    }
+  } catch (error) {
+    return { name, level: "error", summary: `Meta rechazó la conexión: ${message(error)}`, detail };
+  }
 }

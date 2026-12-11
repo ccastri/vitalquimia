@@ -3,7 +3,7 @@
 // (no keys); elsewhere, the standard AWS chain (SSO profile, keys, or an attached role).
 // See README → "Credenciales de AWS sin llaves".
 import "server-only";
-import { GetObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
+import { GetObjectCommand, HeadObjectCommand, PutObjectCommand, S3Client, S3ServiceException } from "@aws-sdk/client-s3";
 import { createPresignedPost } from "@aws-sdk/s3-presigned-post";
 import { awsClientConfig } from "./aws";
 import type { StoredCatalog } from "./catalog-rows";
@@ -81,4 +81,24 @@ export async function presignImageUpload(key: string, contentType: string) {
     },
     Conditions: [["content-length-range", 1, MAX_IMAGE_BYTES]],
   });
+}
+
+/** True si el objeto ya existe (requiere s3:GetObject sobre la llave). */
+export async function objectExists(key: string): Promise<boolean> {
+  try {
+    await s3().send(new HeadObjectCommand({ Bucket: bucket(), Key: key }));
+    return true;
+  } catch (error) {
+    if (error instanceof S3ServiceException && (error.name === "NotFound" || error.$metadata.httpStatusCode === 404)) return false;
+    throw error;
+  }
+}
+
+/** Sube un archivo público bajo `productos/` (lo sirve CloudFront). Devuelve su URL pública. */
+export async function putPublicFile(key: string, body: Uint8Array, contentType: string) {
+  if (!key.startsWith("productos/")) throw new Error("Solo se pueden subir archivos bajo productos/.");
+  await s3().send(
+    new PutObjectCommand({ Bucket: bucket(), Key: key, Body: body, ContentType: contentType, CacheControl: "public, max-age=31536000, immutable" }),
+  );
+  return publicUrl(key);
 }

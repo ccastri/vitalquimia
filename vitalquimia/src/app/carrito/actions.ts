@@ -1,6 +1,8 @@
 "use server";
 
 import { after } from "next/server";
+import { readAttribution } from "@/lib/attribution";
+import { sendCheckoutEvent } from "@/lib/meta-capi";
 import { notifyNewOrder } from "@/lib/notify";
 import { buildOrderData, type OrderInput } from "@/lib/order-input";
 import { createOrder, ordersEnabled } from "@/lib/orders";
@@ -40,11 +42,12 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
   }
 
   try {
-    const saved = await createOrder({ ...data, origen: "web" }, String(input?.intento ?? ""));
-    // Aviso a la tienda después de responder: el cliente no espera a Telegram.
+    const atribucion = await readAttribution();
+    const saved = await createOrder({ ...data, origen: "web", atribucion }, String(input?.intento ?? ""));
+    // Aviso a la tienda y a Meta después de responder: el cliente no espera a Telegram ni a Meta.
     if (saved.order) {
       const order = saved.order;
-      after(() => notifyNewOrder(order));
+      after(() => Promise.all([notifyNewOrder(order), sendCheckoutEvent(order)]));
     }
     return { status: "ok", id: saved.id };
   } catch (error) {

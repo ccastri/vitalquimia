@@ -11,7 +11,8 @@
     "migrar": "node --env-file-if-exists=.env.local scripts/migrar-catalogo.mjs",
     "fotos:instalar": "bash scripts/fotos/instalar.sh",
     "fotos:mejorar": ".herramientas/venv/bin/python scripts/fotos/mejorar_fotos.py",
-    "fotos:sincronizar": "node --env-file-if-exists=.env.local scripts/sincronizar-fotos.mjs"
+    "fotos:sincronizar": "node --env-file-if-exists=.env.local scripts/sincronizar-fotos.mjs",
+    "test": "vitest run"
   },
   "dependencies": {
     "@aws-sdk/client-dynamodb": "^3.1187.0",
@@ -24,7 +25,8 @@
     "next": "16.4.5",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "sharp": "0.35.5"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
@@ -34,7 +36,8 @@
     "eslint": "^9",
     "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.11.2"
 }

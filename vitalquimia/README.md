@@ -6,7 +6,7 @@ La Google Sheet sigue funcionando como respaldo: si S3 no está configurado, la 
 
 ## Panel de operadores (`/admin`)
 
-Pestañas: **Pedidos** (al entrar), **Resumen**, **Catálogo** y **Estado**.
+Pestañas: **Pedidos** (al entrar), **Inventario**, **Resumen**, **Campañas** (solo admin), **Catálogo** y **Estado**.
 
 ### Catálogo (`/admin`)
 
@@ -131,6 +131,60 @@ El aviso lleva el número, el nombre, la ciudad, los productos y el total, con u
 - **Dos operadores cambian el mismo pedido:** bloqueo optimista; el cambio solo se aplica si el estado sigue siendo el que vio el operador. Si no, se le avisa quién lo cambió y se muestra el estado actual.
 
 Configuración: `terraform apply` en `../infra` (crea la tabla y los permisos) y `PEDIDOS_TABLE=vitalquimia-pedidos` en `.env.local` y en Vercel (Production y Preview); vuelve a desplegar. La tabla guarda nombre, celular y dirección de clientes: no la compartas ni exportes fuera de la cuenta.
+
+## Inventario (`/admin/inventario`)
+
+Unidades por presentación, para la operación del día a día. Spec: [`../specs/002-stock-por-unidades`](../specs/002-stock-por-unidades/spec.md).
+
+- **Cuándo cambian las unidades:**
+  - Bajan al **confirmar** un pedido, no al crearlo: un pedido *Por confirmar* todavía no es venta.
+  - Si un pedido confirmado pasa a *Cancelado* o *Sin respuesta*, sus unidades vuelven.
+  - Editar un pedido confirmado ajusta la diferencia.
+- **Si no alcanzan:** el pedido no se confirma y el panel dice cuántas quedan. Edita el pedido o registra la entrada de mercancía.
+- **Agotado automático:** con 0 unidades, la presentación aparece «Agotado» en la tienda, no se puede pedir y Meta la marca sin existencias. Al reponer, vuelve sola.
+- **Sin control:** una presentación sin unidades registradas se vende sin límite, como antes. El control empieza con el primer conteo o con «Empezar control».
+
+| Acción | Quién | Qué hace |
+|---|---|---|
+| **+ Entrada** | Operador o admin | Suma lo que llegó (con nota, p. ej. el proveedor) |
+| **Ajustar** / **Empezar control** | Admin | Fija el número real (después de contar, una rotura, un regalo…) |
+| **Dejar sin control** | Admin | Vuelve a vender sin límite |
+| **Conteo con Excel** | Admin | ⬇ Plantilla con todas las presentaciones → escribe lo contado en «Conteo» → ⬆ Cargar → revisa las diferencias → **Aplicar** |
+
+- **Conteo con Excel:**
+  - Una fila vacía no cambia nada.
+  - Si una venta cambia las unidades de una fila entre la vista previa y «Aplicar», esa fila no se aplica y se avisa.
+- **Por confirmar y disponible:** «Por confirmar» son las unidades en pedidos pendientes, y «Disponible» = unidades − por confirmar. En ⚠ rojo significa que no alcanza para todos los pendientes.
+- **Movimientos:** cada cambio queda registrado con fecha, presentación, motivo (venta, devolución, edición, entrada, ajuste o conteo), cambio, saldo y quién lo hizo. Se guarda 2 años.
+- **Avisos por Telegram:** llegan cuando una venta deja una presentación en stock bajo (`STOCK_BAJO`, 3 por defecto) o agotada.
+- **Ventas fuera de la tienda** (local, WhatsApp): regístralas como pedido con **+ Nuevo pedido** y confírmalo, o haz un ajuste.
+- **Cambiar el id o la presentación de un producto** cambia su SKU. Las unidades viejas aparecen en «Stock de presentaciones que ya no están en el catálogo»; trasládalas con un ajuste.
+
+## Meta (Facebook / Instagram)
+
+Spec: [`../specs/001-integracion-meta`](../specs/001-integracion-meta/spec.md). Variables en `.env.example` (sección Meta). **Los tokens nunca se pegan en un chat.**
+
+- **Catálogo:**
+  - Al guardar cambios en Catálogo, o cuando una presentación se agota o se repone, la tienda envía el catálogo a Meta por la API. No hay archivo público.
+  - En **Campañas → Sincronizar ahora** se ve el resultado.
+  - No vuelvas a subir Excel a Meta.
+- **Medición:** el Píxel mide la navegación. El servidor envía «Inicio de compra» al registrar el pedido y «Compra» al **confirmarlo**, con los datos del cliente cifrados.
+- **Campañas** (`/admin/campanas`, solo admin):
+  - Métricas de Meta (inversión, ROAS, CPA, CPM, CTR, CPC).
+  - **ROAS real**, calculado con pedidos confirmados.
+  - Pausar, activar y cambiar el presupuesto diario, con un tope de `META_MAX_DAILY_BUDGET`. Todo queda registrado.
+  - **Por niveles:** cada campaña es una tarjeta con su franja de salud («● Saliendo» o «⚠ No sale» y por qué) y el botón **Ver conjuntos y anuncios**. Ahí cada conjunto y cada anuncio (con miniatura) tiene su interruptor, su estado y sus cifras; el presupuesto diario se cambia donde viva (campaña o conjunto), con el mismo tope. Meta solo muestra un anuncio si están encendidos la campaña, su conjunto y el anuncio: pausar la campaña basta para detener todo («Campaign off» en Meta) y deja lo de adentro listo para volver con un clic. Los conjuntos y anuncios se piden a Meta solo al abrir la campaña (Meta limita las consultas por cuenta). Ni la tienda ni el Administrador de anuncios se actualizan solos: recarga para ver lo que cambió en el otro lado.
+- **Parámetros de URL:** pega en cada anuncio los que muestra el panel. Sin ellos, el pedido no se asocia a su campaña. Las campañas creadas desde la tienda los llevan solos.
+- **Crear campañas desde la tienda** (`/admin/campanas` → «＋ Nueva campaña», solo admin; spec 003):
+  1. **Borrador:** tipo (Ventas con imagen o carrusel, o Catálogo Advantage+), evento de optimización, presupuesto diario (tope `META_MAX_DAILY_BUDGET`), fechas, edad y género, productos del catálogo y textos. Precio y foto salen del catálogo.
+  2. **Revisión:** ✕ bloquea (agotada, oculta, sin foto, fuera del catálogo de Meta, falta configuración); ⚠ advierte (sin control de stock, textos largos, sin Instagram).
+  3. **Publicar en pausa:** crea campaña, conjunto, creativo y anuncio en Meta, todo en pausa. Si Meta falla a la mitad, queda «Publicación incompleta» con el motivo; «Reintentar» sigue donde quedó sin duplicar.
+  4. **Activar:** vuelve a revisar el stock y activa. Después se opera en la tabla de Campañas (marca «✎ Desde la tienda»).
+  - Editar una campaña ya publicada (textos, público) se hace en el Administrador de anuncios.
+  - Los borradores del Administrador de anuncios **no** se ven en la tienda: Meta no los entrega por la API.
+  - Fuera de producción «Publicar» solo muestra lo que se enviaría (salvo `META_ADS_SANDBOX=1`).
+  - Variables: `META_PAGE_ID` (obligatoria para publicar), `META_INSTAGRAM_ID` y `META_MARGEN_BRUTO` (opcionales).
+- **Probar eventos:** define `META_TEST_EVENT_CODE` mientras pruebas y quítalo después.
 
 ## Catálogo en S3: configuración (una sola vez)
 
